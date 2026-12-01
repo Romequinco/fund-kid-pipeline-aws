@@ -154,6 +154,23 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
   PDF, fecha del nombre del PDF dentro del PDF, y cada ISIN y cada clase una sola vez.
 - **Estado:** CERRADA
 
+### D-1.7 · Aviso por correo cuando cambia un KID
+
+- **Fecha:** 2026-12-01
+- **Contexto:** la captura ya detecta KID nuevos, cambiados y desaparecidos (D-1.6), pero solo lo escribía en el log del
+  job. El enunciado propone como ampliación «alertas cuando cambia un KID».
+- **Decisión:** un tema de **Amazon SNS** (`fund-kid-cambios`, en `infra/datos.tf`) con suscripciones de correo. Al
+  final de cada `capture` en AWS, `avisos.publicar` manda un correo con los KID nuevos, cambiados (con el SHA-256 de
+  antes y de ahora) y desaparecidos, y la URL de cada PDF. Sin cambios no se manda nada.
+- **Configuración:** los correos van en la variable de repositorio `ALERTAS_EMAILS` (separados por comas); el workflow
+  la pasa a Terraform como lista (`emails_alertas`). Cada destinatario recibe un correo de AWS y tiene que confirmar la
+  suscripción. El lote lee el ARN del tema de `terraform output sns_topic_arn`.
+- **Detalles:** el asunto es ASCII y de menos de 100 caracteres, como exige SNS. Si la publicación falla, se registra y
+  la captura sigue: los PDF ya están guardados. `pipeline.py avisar-prueba` (también en Actions > AWS > Run workflow)
+  manda un aviso de ejemplo para comprobar la suscripción.
+- **Coste:** ~0 $. Los primeros 1.000 correos al mes de SNS son gratis.
+- **Estado:** CERRADA (pendiente de comprobar en AWS tras el primer despliegue)
+
 ---
 
 ### D-2.1 · Forma de la salida estructurada en Bedrock
@@ -370,6 +387,59 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
   `DESPLEGAR_DASHBOARD=true` y se despliega: el workflow construye su imagen y Terraform crea el servicio (unos 15
   minutos la primera vez). El mismo `dashboard.py` lee entonces la URL de la variable de entorno `API_URL`.
 - **Estado:** CERRADA
+
+### D-4.4 · Mejoras de la API y buscador en lenguaje natural
+
+- **Fecha:** 2026-12-01
+- **Decisión:** un único objeto de filtros, `buscador.Filtros` (Pydantic), que comparten `/fondos` y el buscador.
+  `sql_filtros` lo traduce a SQL con parámetros de la Data API; la columna de orden sale de una lista cerrada, así que
+  nada que escriba el usuario llega a la sentencia.
+- **Rutas nuevas o ampliadas:**
+  - `/fondos`: además de gestora y SRI, gastos máximos, periodo mínimo y máximo, sin comisión de entrada, texto en
+    nombre, clase o ISIN, orden (`gastos`, `sri`, `periodo`, `nombre`, `fecha`) y paginación (`limite`,
+    `desplazamiento`, total en la cabecera `X-Total-Count`). Con decenas de clases se pagina en memoria.
+  - `/fondos/{isin}/evidencias`: cada campo con su valor, su fragmento literal del KID y si está verificado (D-2.4).
+  - `/comparar?isin=…&isin=…`: de 2 a 4 clases, en el orden pedido.
+  - `/calidad`: cobertura y evidencias verificadas por campo y por gestora.
+  - `/buscar?q=…`: el buscador.
+  - `/docs`: descripción de la API y ejemplos en los parámetros.
+- **Buscador:** la pregunta («renta variable con SRI ≤ 4 y gastos < 1 %») la interpreta **Kimi K3.1 con la misma
+  técnica que la extracción** (D-2.1): una herramienta en **modo estricto** cuyo esquema es `Busqueda` (los filtros y
+  una frase que explica la interpretación). El modelo recibe el catálogo de nombres de producto y, si la pregunta habla
+  de un tipo de fondo (renta fija, renta variable…), elige los que encajan; los nombres que no están en el catálogo se
+  descartan. La pregunta va entre etiquetas y se trata como dato, no como instrucciones, y tiene un máximo de 200
+  caracteres.
+- **Respaldo:** si no hay modelo configurado o Bedrock falla (permisos, cuota, respuesta inválida), `filtros_por_reglas`
+  interpreta la pregunta con expresiones regulares (gestora, SRI, gastos, periodo, sin entrada, tipo de fondo y orden).
+  La respuesta dice qué intérprete se usó. Así el buscador responde siempre en la demo.
+- **Coste y abuso:** la misma pregunta no se vuelve a pagar (caché en la Lambda). Cada pregunta nueva cuesta
+  céntimos. La Function URL es pública, como el resto de la API.
+- **Infraestructura:** la Lambda de la API recibe `BEDROCK_MODEL_ID` y permiso solo para `bedrock:InvokeModel`. Su
+  tiempo máximo pasa de 60 a 120 s, porque la primera llamada con un esquema estricto nuevo lo compila.
+- **Evidencia:** 22 tests nuevos sin AWS (esquema estricto, petición, lectura, reglas, SQL y rutas, con Bedrock falso).
+  Las consultas de todas las rutas se probaron contra un PostgreSQL 16 local con la vista `kid_vigente` y datos
+  simulados.
+- **Estado:** CERRADA (pendiente de probar `/buscar` con Kimi en AWS tras el despliegue)
+
+### D-4.5 · Interfaz en varias páginas
+
+- **Fecha:** 2026-12-01
+- **Decisión:** `dashboard.py` pasa a seis páginas con `st.navigation`. Las páginas son funciones del mismo fichero, así
+  que S3 + CloudFront siguen sirviendo un solo `.py` (D-4.3). stlite 1.12.1 trae Streamlit 1.65, que ya incluye
+  `st.navigation`.
+  - **Portada:** cifras clave, clases por SRI y gestora, gastos medios por gestora y cómo se obtienen los datos.
+  - **Explorador:** filtros de la API (gestora, SRI, gastos, periodo, sin entrada, texto y orden), tabla con barras de
+    SRI y enlace al PDF, descarga en CSV y gráfico de gastos frente a riesgo.
+  - **Ficha del fondo:** los 10 campos del Anexo A, cada uno con su evidencia literal y su marca de verificado, enlaces
+    al PDF y a la ficha de la gestora, y versiones anteriores del KID. La clase elegida queda en la URL (`?isin=`).
+  - **Comparador:** de 2 a 4 clases lado a lado, con gráficos de gastos y SRI.
+  - **Buscador:** preguntas de ejemplo, la interpretación y los filtros aplicados.
+  - **Calidad:** evidencias verificadas por campo y gestora, y la comparación Kimi frente a Nova frente a reglas
+    (D-2.2).
+- **Tema propio:** colores en `streamlitConfig` de `index.html` (stlite).
+- **Evidencia:** las seis páginas se abrieron sin errores en Streamlit 1.67 local contra la API sobre PostgreSQL con
+  datos simulados.
+- **Estado:** CERRADA (pendiente de verla en CloudFront tras el despliegue)
 
 ---
 

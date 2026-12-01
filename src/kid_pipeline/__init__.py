@@ -18,10 +18,12 @@ class Config:
     db_secret_arn: str
     db_name: str
     modelo_bedrock: str
+    sns_topic_arn: str = ""  # aviso de KID cambiados (D-1.7); vacío = sin aviso
 
     @classmethod
     def desde_entorno(cls) -> Config:
         e = os.environ.get
         return cls(region=e("AWS_REGION", "eu-west-3"), bucket=e("KID_BUCKET", ""),
                    db_cluster_arn=e("DB_CLUSTER_ARN", ""), db_secret_arn=e("DB_SECRET_ARN", ""),
-                   db_name=e("DB_NAME", "kid"), modelo_bedrock=e("BEDROCK_MODEL_ID", ""))
+                   db_name=e("DB_NAME", "kid"), modelo_bedrock=e("BEDROCK_MODEL_ID", ""),
+                   sns_topic_arn=e("SNS_TOPIC_ARN", ""))

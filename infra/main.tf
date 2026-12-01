@@ -59,6 +59,12 @@ variable "desplegar_dashboard" {
   default     = false
 }
 
+variable "emails_alertas" {
+  description = "Correos suscritos al aviso de KID cambiados (D-1.7). En Actions: variable ALERTAS_EMAILS, separados por comas."
+  type        = list(string)
+  default     = []
+}
+
 # --- Salidas (las lee el job del lote con `terraform output`) ---
 
 output "bucket" {
@@ -84,6 +90,10 @@ output "api_url" {
 output "web_url" {
   description = "Aplicación web en producción: Streamlit en el navegador (stlite) servido por CloudFront (D-4.3)."
   value       = "https://${aws_cloudfront_distribution.web.domain_name}"
+}
+
+output "sns_topic_arn" {
+  value = aws_sns_topic.cambios.arn
 }
 
 output "bedrock_model_id" {

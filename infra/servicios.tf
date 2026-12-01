@@ -31,19 +31,43 @@ resource "aws_iam_role_policy" "api_db" {
   })
 }
 
+# Buscador en lenguaje natural (D-4.4): solo invocar modelos, y solo los de Bedrock. Un perfil `global.` enruta a
+# modelos de varias regiones, de ahí la región comodín en el ARN del modelo fundacional.
+resource "aws_iam_role_policy" "api_bedrock" {
+  role = aws_iam_role.api.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["bedrock:InvokeModel"]
+      Resource = local.bedrock_modelos
+    }]
+  })
+}
+
+data "aws_caller_identity" "actual" {}
+
+locals {
+  bedrock_modelos = [
+    "arn:aws:bedrock:*::foundation-model/*",
+    "arn:aws:bedrock:*:${data.aws_caller_identity.actual.account_id}:inference-profile/*",
+  ]
+}
+
 resource "aws_lambda_function" "api" {
   function_name = "fund-kid-api"
   package_type  = "Image"
   image_uri     = "${aws_ecr_repository.api.repository_url}:${var.api_image_tag}"
   role          = aws_iam_role.api.arn
-  timeout       = 60 # Aurora tarda unos segundos en despertar de la pausa; db.py reintenta hasta ~30 s
+  timeout       = 120 # Aurora tarda en despertar (db.py reintenta ~30 s) y /buscar llama a Bedrock
   memory_size   = 512
 
   environment {
     variables = {
-      DB_CLUSTER_ARN = aws_rds_cluster.kid.arn
-      DB_SECRET_ARN  = local.db_secret_arn
-      DB_NAME        = aws_rds_cluster.kid.database_name
+      DB_CLUSTER_ARN   = aws_rds_cluster.kid.arn
+      DB_SECRET_ARN    = local.db_secret_arn
+      DB_NAME          = aws_rds_cluster.kid.database_name
+      BEDROCK_MODEL_ID = var.bedrock_model_id # buscador en lenguaje natural; vacío = solo reglas
     }
   }
 }
@@ -62,8 +86,9 @@ resource "aws_lambda_function_url" "api" {
   authorization_type = "NONE"
 
   cors {
-    allow_origins = ["*"]
-    allow_methods = ["GET"]
+    allow_origins  = ["*"]
+    allow_methods  = ["GET"]
+    expose_headers = ["x-total-count"] # total de /fondos para la paginación
   }
 }
 

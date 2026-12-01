@@ -27,11 +27,18 @@ Máster MIAX · Módulo Cloud · Práctica B7 · Noviembre 2026<br>
 La aplicación tarda unos segundos en abrir la primera vez: el navegador descarga Python (Pyodide) y la base de datos
 puede estar despertando de su pausa automática.
 
-En AWS hay 68 KID de 3 gestoras, extraídos con Kimi K3.1 y con sus evidencias revisadas. Rutas de la API:
-- `/fondos`, con los filtros `gestora`, `sri_min` y `sri_max`.
-- `/fondos/{isin}`.
-- `/resumen`.
-- `/health`.
+En AWS hay 68 KID de 3 gestoras, extraídos con Kimi K3.1 y con sus evidencias revisadas.
+
+La aplicación tiene seis páginas: portada, explorador, ficha del fondo con la evidencia de cada dato, comparador,
+buscador en lenguaje natural y calidad de la extracción ([D-4.5](docs/DECISIONES.md)).
+
+Rutas de la API ([D-4.4](docs/DECISIONES.md); ejemplos en `/docs`):
+- `/fondos`: filtros por gestora, SRI, gastos, periodo, sin comisión de entrada y texto; orden y paginación (total en
+  la cabecera `X-Total-Count`).
+- `/fondos/{isin}` y `/fondos/{isin}/evidencias`: histórico de la clase y la prueba de cada dato.
+- `/comparar?isin=…&isin=…`: de 2 a 4 clases.
+- `/buscar?q=…`: buscador en lenguaje natural («renta variable con gastos por debajo del 1,5 %»).
+- `/resumen`, `/calidad` y `/health`.
 
 ## Resumen
 
@@ -46,8 +53,10 @@ En AWS hay 68 KID de 3 gestoras, extraídos con Kimi K3.1 y con sus evidencias r
 **Ampliaciones del enunciado:**
 - Comparación de modelos: Kimi frente a Nova frente a reglas ([D-2.2](docs/DECISIONES.md)).
 - Precisión medida con KID revisados a mano ([D-2.5](docs/DECISIONES.md)).
-- 107 tests, ruff, `terraform validate` y construcción de imágenes en cada push.
-- Detección de KID nuevos, cambiados o desaparecidos en cada captura ([D-1.6](docs/DECISIONES.md)).
+- 131 tests, ruff, `terraform validate` y construcción de imágenes en cada push.
+- Detección de KID nuevos, cambiados o desaparecidos en cada captura, con aviso por correo
+  ([D-1.6](docs/DECISIONES.md), [D-1.7](docs/DECISIONES.md)).
+- Buscador en lenguaje natural con Kimi y salida estructurada estricta ([D-4.4](docs/DECISIONES.md)).
 
 Todas las decisiones, con su porqué y su evidencia, están en [`docs/DECISIONES.md`](docs/DECISIONES.md).
 
@@ -105,12 +114,16 @@ flowchart LR
         DB[("Aurora PostgreSQL<br>Serverless v2 · Data API")]
         API["Lambda + Function URL<br>FastAPI"]
         WEB["S3 privado + CloudFront<br>index.html + dashboard.py"]
+        SNS["SNS<br>aviso de KID cambiados"]
     end
     G -- "capture: robots.txt, pausa,<br>peticiones condicionales" --> S3
     S3 -- "Markdown del KID (3 págs.)" --> BR
     BR -- "extract: 10 campos + evidencias" --> DB
     LOTE --> G
     LOTE --> BR
+    LOTE -- "nuevos, cambiados,<br>desaparecidos" --> SNS
+    SNS -- "correo" --> U
+    API -- "/buscar: pregunta -> filtros<br>(herramienta estricta)" --> BR
     DEP --> API & WEB
     DB --> API
     U(("Usuario")) -- "HTTPS" --> WEB
@@ -144,11 +157,13 @@ documentación. La lógica vive en un único paquete y el resto son capas finas 
 │   │   ├── texto.py            # PDF -> Markdown de las 3 páginas del KID (pymupdf4llm)
 │   │   ├── extract.py          # Bedrock sobre el Markdown: herramienta estricta y evidencia literal por campo
 │   │   ├── reglas.py           # extractor por reglas: línea base para evaluar Bedrock
+│   │   ├── buscador.py         # filtros comunes de la API y buscador en lenguaje natural (Bedrock estricto + reglas)
+│   │   ├── avisos.py           # correo por SNS cuando cambia un KID
 │   │   ├── db.py  schema.sql   # RDS Data API: upsert idempotente; tablas documentos y kid, vista kid_vigente
 │   │   └── __init__.py         # Config por variables de entorno
 │   ├── pipeline.py             # lote: init-db | capture | extract
 │   ├── api.py                  # FastAPI + Mangum en Lambda con Function URL
-│   ├── dashboard.py            # Streamlit (en el navegador con stlite, o en ECS Express); solo lee de la API
+│   ├── dashboard.py            # Streamlit en 6 páginas (en el navegador con stlite, o en ECS Express); solo lee de la API
 │   ├── index.html              # la web: carga stlite y monta dashboard.py (S3 + CloudFront)
 │   └── test_pipeline.py        # tests sin AWS (clientes falsos)
 ├── infra/                      # todo el despliegue
@@ -242,7 +257,8 @@ Despliegue, en tres pasos:
    `terraform -chdir=infra/bootstrap init` y `terraform -chdir=infra/bootstrap apply -var="alias=<iniciales>"`.
 2. **Variables del repositorio** (Settings > Secrets and variables > Actions > Variables): `AWS_ROLE_ARN` (salida del
    bootstrap), `AWS_REGION`, `TF_STATE_BUCKET` (salida del bootstrap), `ALIAS` y `BEDROCK_MODEL_ID`. No son secretos:
-   con OIDC no hay claves que guardar.
+   con OIDC no hay claves que guardar. Opcional: `ALERTAS_EMAILS`, correos separados por comas para el aviso de KID
+   cambiados (cada uno confirma la suscripción desde el correo que le manda AWS; `avisar-prueba` manda uno de ejemplo).
 3. **Push a `main`**: `deploy.yml` sube las imágenes y aplica `infra/`. Después, Actions > AWS > Run workflow con la
    fase `init-db` la primera vez y `capture-extract` a partir de ahí (también corre solo cada lunes).
 
@@ -283,8 +299,11 @@ de clase no se versiona: quien lo necesite lo copia en `docs/raw/`.
 |---|---|
 | ★ Comparar la calidad de extracción de varios modelos: Kimi K3.1 frente a Nova 2 Lite frente a reglas | [D-2.2](docs/DECISIONES.md) |
 | ★ Medir la precisión con KID revisados a mano: 17 KID, 170 campos | [D-2.5](docs/DECISIONES.md) |
-| ★ Tests y validaciones en el pipeline de GitHub: 109 tests, ruff, `terraform validate` y las imágenes | `.github/workflows/ci.yml` |
-| ★ Detectar cambios en los KID: nuevos, cambiados o desaparecidos en cada captura (falta el aviso por correo) | [D-1.6](docs/DECISIONES.md) |
+| ★ Tests y validaciones en el pipeline de GitHub: 131 tests, ruff, `terraform validate` y las imágenes | `.github/workflows/ci.yml` |
+| ★ Alertas cuando cambia un KID: nuevos, cambiados o desaparecidos en cada captura, con correo por SNS | [D-1.6](docs/DECISIONES.md), [D-1.7](docs/DECISIONES.md) |
+| ★ Buscador en lenguaje natural: Kimi convierte la pregunta en filtros con herramienta estricta, con respaldo por reglas | [D-4.4](docs/DECISIONES.md) |
+| API ampliada: filtros por gastos y periodo, orden, paginación, `/comparar`, `/evidencias` y `/calidad` | [D-4.4](docs/DECISIONES.md) |
+| Interfaz en seis páginas: portada, explorador, ficha con evidencias, comparador, buscador y calidad | [D-4.5](docs/DECISIONES.md) |
 | Evidencia literal por campo, verificada contra el documento | [D-2.4](docs/DECISIONES.md) |
 | Tres fuentes y una clase por KID (68 documentos frente a los 15 del mínimo) | [D-1.4](docs/DECISIONES.md) |
 | Aplicación a ~0 $ al mes: Streamlit en el navegador; ECS Express como alternativa apagada | [D-4.3](docs/DECISIONES.md) |
@@ -293,10 +312,6 @@ de clase no se versiona: quien lo necesite lo copia en `docs/raw/`.
 
 | Mejora | Qué aporta | Esfuerzo | Coste |
 |---|---|---|---|
-| Interfaz más cuidada: ficha con evidencias, comparador y página de calidad | Lo más visible en la demo | Medio | 0 $ |
-| ★ Buscador en lenguaje natural («renta variable con SRI ≤ 4 y gastos < 1 %»), con Kimi y salida estructurada | Ampliación del enunciado; luce en directo | Medio | Céntimos por pregunta |
-| ★ Aviso por correo (SNS) cuando cambia un KID | Completa la detección de cambios | Bajo | ~0 $ |
-| Mejoras de la API: filtros por gastos y periodo, orden, paginación, `/comparar` y `/buscar` | Base para las dos anteriores | Bajo-medio | 0 $ |
 | ★ Orquestar el lote dentro de AWS, como la solución de referencia: una Lambda por etapa, Step Functions y EventBridge Scheduler, en lugar del job de GitHub Actions | Arquitectura por eventos, con reintentos y trazas por ejecución | Medio-alto | ~0 $ |
 | Permisos mínimos del rol de GitHub, limitados a los recursos `fund-kid-*` | El curso lo pide «para nota» | Medio | 0 $ |
 | Más gestoras o el registro de la CNMV como fuente | Más cobertura | Medio por fuente | Céntimos de Bedrock |
@@ -331,6 +346,7 @@ de clase no se versiona: quien lo necesite lo copia en `docs/raw/`.
 - [x] Extracción sin AWS: Markdown del KID, esquema con evidencias, extractor por reglas y evaluación (17 KID de referencia)
 - [x] Taller 1, AWS: cuenta, bootstrap (estado de Terraform, OIDC y rol de GitHub) y variables del repositorio
 - [x] Extracción con Bedrock real (Kimi K3.1): 68 KID, 170/170 en la referencia y 680/680 evidencias
+- [x] Mejoras (01/12/2026): API ampliada, buscador en lenguaje natural, interfaz en seis páginas y aviso por SNS
 - [x] Primer despliegue (`DESPLEGAR=true`): bucket, Aurora, API en Lambda y aplicación en ECS Express, con los 68 KID cargados
 - [ ] Taller 2: extracción con Bedrock, carga en PostgreSQL, API y aplicación desplegadas
 - [ ] Taller 3: exposición

@@ -19,6 +19,15 @@
       {
         requirements: ["pandas", "requests"],
         entrypoint: "dashboard.py",
+        // Tema propio (D-4.5): azul tinta y verde de "verificado", sobre fondo claro
+        streamlitConfig: {
+          "theme.base": "light",
+          "theme.primaryColor": "#1F4E79",
+          "theme.backgroundColor": "#FFFFFF",
+          "theme.secondaryBackgroundColor": "#F2F5F9",
+          "theme.textColor": "#1B2430",
+          "client.toolbarMode": "minimal",
+        },
         files: {
           "dashboard.py": { url: "./dashboard.py" },
           "api_url.txt": { url: "./api_url.txt" },

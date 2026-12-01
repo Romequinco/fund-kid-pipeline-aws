@@ -9,6 +9,7 @@
     python src/pipeline.py capture [--gestora cobas]                       web -> S3 + manifiesto + tabla documentos
     python src/pipeline.py extract --local --modelo <id> [--limite N]   data/markdown -> Bedrock -> data/extraccion/
     python src/pipeline.py extract [--todos]                               S3 -> Bedrock -> tabla kid
+    python src/pipeline.py avisar-prueba                                   correo de prueba por SNS (D-1.7)
 """
 
 from __future__ import annotations
@@ -116,7 +117,33 @@ def capture(gestoras: list[str], local: Path | None, dry_run: bool = False) -> t
             s3.put_object(Bucket=cfg.bucket, Key=clave_manifiesto(momento), Body="\n".join(lineas).encode(),
                           ContentType="application/x-ndjson")
     completas = {i.gestora for i in informes if not i.errores}
-    return informes, comparar(anteriores, registros, completas) if not dry_run else {}
+    if dry_run:
+        return informes, {}
+    cambios = comparar(anteriores, registros, completas)
+    if local is None and cfg.sns_topic_arn:  # D-1.7: correo si hay KID nuevos, cambiados o desaparecidos
+        from kid_pipeline.avisos import publicar
+
+        try:
+            if mid := publicar(boto3.client("sns", region_name=cfg.region), cfg.sns_topic_arn, cambios):
+                log.info("Aviso de cambios publicado en SNS (%s)", mid)
+        except Exception as e:  # el aviso no debe tumbar una captura que ya está guardada
+            log.error("No se pudo publicar el aviso en SNS: %s", e)
+    return informes, cambios
+
+
+def avisar_prueba() -> str:
+    """Publica en el tema de SNS un aviso de ejemplo, para comprobar la suscripción (también desde Actions)."""
+    import boto3
+
+    from kid_pipeline.avisos import publicar
+
+    cfg = Config.desde_entorno()
+    if not cfg.sns_topic_arn:
+        raise SystemExit("Falta SNS_TOPIC_ARN (salida sns_topic_arn de Terraform)")
+    ejemplo = {"gestora": "prueba", "isin_web": "ES0000000000", "fondo": "Aviso de prueba", "url_pdf": "-",
+               "sha256": "0" * 64}
+    return publicar(boto3.client("sns", region_name=cfg.region), cfg.sns_topic_arn,
+                    {"nuevos": [ejemplo], "cambiados": [], "desaparecidos": [], "sin_cambios": []})
 
 
 def formas_fecha(iso: str) -> re.Pattern:
@@ -609,6 +636,7 @@ def main() -> int:
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="fase", required=True)
     sub.add_parser("init-db")
+    sub.add_parser("avisar-prueba", help="publica un aviso de ejemplo en el tema de SNS")
     c = sub.add_parser("capture")
     c.add_argument("--gestora", action="append", choices=sorted(FUENTES))
     c.add_argument("--local", nargs="?", const=RAIZ_LOCAL, type=Path, help=f"guarda en local (defecto {RAIZ_LOCAL})")
@@ -642,6 +670,8 @@ def main() -> int:
         cfg = Config.desde_entorno()
         BaseDatos(boto3.client("rds-data", region_name=cfg.region), cfg.db_cluster_arn, cfg.db_secret_arn,
                   cfg.db_name).crear_esquema()
+    elif args.fase == "avisar-prueba":
+        print("Aviso publicado:", avisar_prueba())
     elif args.fase == "capture":
         informes, cambios = capture(args.gestora or sorted(FUENTES), args.local, args.dry_run)
         imprimir_captura(informes, cambios, args.dry_run)
