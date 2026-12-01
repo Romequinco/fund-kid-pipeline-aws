@@ -113,6 +113,19 @@ def _limpiar(nodo):
     return nodo
 
 
+def esquema_estricto(modelo: type[BaseModel]) -> dict:
+    """Esquema JSON de un modelo de Pydantic adaptado al modo estricto: todo en `required` y sin claves prohibidas.
+
+    Lo usan el KID (`esquema_json`) y los filtros del buscador en lenguaje natural (`buscador.esquema_busqueda`).
+    """
+    esquema = _limpiar(modelo.model_json_schema())
+    esquema["required"] = list(esquema["properties"])
+    for definicion in esquema.get("$defs", {}).values():
+        if "properties" in definicion:
+            definicion["required"] = list(definicion["properties"])
+    return esquema
+
+
 def esquema_json() -> dict:
     """Esquema para las salidas estructuradas de Bedrock (D-2.1).
 
@@ -122,8 +135,7 @@ def esquema_json() -> dict:
     aunque admitan null: el modelo tiene que pronunciarse sobre cada uno (0 opcionales y 10 uniones, ver
     `comprobar_estricto`).
     """
-    esquema = _limpiar(Kid.model_json_schema())
-    esquema["required"] = list(esquema["properties"])
+    esquema = esquema_estricto(Kid)
     for rama in esquema["properties"]["sri"]["anyOf"]:
         if rama.get("type") == "integer":
             rama["enum"] = list(range(1, 8))

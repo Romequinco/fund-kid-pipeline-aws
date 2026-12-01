@@ -1231,3 +1231,199 @@ def test_web_estatica_bien_cableada(tmp_path, monkeypatch):
     assert espacio["url_api"]() == "https://api.ejemplo"
     monkeypatch.setenv("API_URL", "https://otra/")
     assert espacio["url_api"]() == "https://otra"
+
+
+# --- Buscador en lenguaje natural y filtros comunes (D-4.4) ---
+
+from kid_pipeline import buscador as bus  # noqa: E402
+from kid_pipeline.avisos import mensaje as mensaje_aviso  # noqa: E402
+from kid_pipeline.avisos import publicar as publicar_aviso  # noqa: E402
+
+CATALOGO = ["Bestinver Internacional, FI", "Bestinver Renta, FI", "Cobas Renta, FI", "Cobas Internacional, FI",
+            "Bestinver Mixto Internacional, FI", "Bestinver Corto Plazo, FI", "azValor Iberia, FI"]
+
+
+def test_esquema_del_buscador_cumple_el_modo_estricto():
+    esquema = bus.esquema_busqueda()
+    assert comprobar_estricto(esquema) == []
+    assert set(esquema["required"]) == set(esquema["properties"])
+    assert {"enum": list(range(1, 8)), "type": "integer"} in esquema["properties"]["sri_max"]["anyOf"]
+
+
+def test_peticion_del_buscador_fuerza_la_herramienta_estricta():
+    p = bus.peticion("renta fija barata", "global.moonshotai.kimi-k3.1", CATALOGO)
+    herramienta = p["toolConfig"]["tools"][0]["toolSpec"]
+    assert p["toolConfig"]["toolChoice"] == {"tool": {"name": bus.HERRAMIENTA}} and herramienta["strict"] is True
+    assert "temperature" not in p["inferenceConfig"]  # Kimi no la admite (extract.LIMITACIONES)
+    texto = p["messages"][0]["content"][0]["text"]
+    assert "<pregunta>\nrenta fija barata\n</pregunta>" in texto and "- Cobas Renta, FI" in texto
+
+
+def test_leer_busqueda_descarta_nombres_fuera_del_catalogo():
+    entrada = {"sri_max": 4, "gastos_max": 1.0, "nombres": ["Cobas Renta, FI", "Fondo Inventado"],
+               "explicacion": "Renta fija con SRI ≤ 4"}
+    respuesta = {"stopReason": "tool_use", "output": {"message": {"content": [
+        {"toolUse": {"name": bus.HERRAMIENTA, "input": entrada}}]}}}
+    b = bus.leer_respuesta(respuesta, CATALOGO)
+    assert b.nombres == ["Cobas Renta, FI"] and b.sri_max == 4
+    assert "explicacion" not in b.filtros().model_dump()
+    with pytest.raises(ValueError):
+        bus.leer_respuesta({"stopReason": "max_tokens", "output": {"message": {"content": []}}}, CATALOGO)
+
+
+@pytest.mark.parametrize("pregunta, esperado", [
+    ("renta variable con SRI ≤ 4 y gastos < 1 %", {"sri_max": 4, "gastos_max": 1.0}),
+    ("SRI menor que 5", {"sri_max": 4}),
+    ("sri por encima del 5", {"sri_min": 6}),
+    ("SRI 6", {"sri_min": 6, "sri_max": 6}),
+    ("riesgo bajo y plazo de hasta 3 años", {"sri_max": 3, "periodo_max": 3.0}),
+    ("gastos por debajo del 1,5 %", {"gastos_max": 1.5}),
+    ("los fondos de Cobas más baratos", {"gestora": "cobas", "orden": "gastos"}),
+    ("los de mayor riesgo", {"orden": "sri", "descendente": True}),
+    ("sin comisión de entrada", {"sin_costes_entrada": True}),
+])
+def test_filtros_por_reglas(pregunta, esperado):
+    b = bus.filtros_por_reglas(pregunta, CATALOGO)
+    assert {k: v for k, v in b.model_dump(exclude={"explicacion", "nombres"}).items()
+            if v is not None and v is not False} == esperado
+
+
+def test_reglas_distinguen_renta_fija_y_variable():
+    assert bus.filtros_por_reglas("renta fija", CATALOGO).nombres == [
+        "Bestinver Renta, FI", "Cobas Renta, FI", "Bestinver Corto Plazo, FI"]
+    variable = bus.filtros_por_reglas("renta variable", CATALOGO).nombres
+    assert "Cobas Renta, FI" not in variable and "Bestinver Mixto Internacional, FI" not in variable
+    assert "Bestinver Internacional, FI" in variable
+
+
+def test_sql_filtros_con_parametros_y_orden_de_lista_cerrada():
+    sql, v = bus.sql_filtros(bus.Filtros(gestora="cobas", sri_max=4, gastos_max=1.0, texto="intern",
+                                         nombres=["A", "B"], sin_costes_entrada=True, orden="gastos",
+                                         descendente=True))
+    assert v == {"gestora": "cobas", "sri_max": 4, "gastos_max": 1.0, "texto": "%intern%", "nombre0": "A",
+                 "nombre1": "B"}
+    assert "nombre_producto IN (:nombre0, :nombre1)" in sql and "costes_entrada_pct = 0" in sql
+    assert "ORDER BY gastos_corrientes_pct DESC NULLS LAST" in sql and "intern" not in sql
+    assert bus.sql_filtros(bus.Filtros()) == (" ORDER BY gestora_fuente, nombre_producto, nombre_clase", {})
+    with pytest.raises(ValidationError):
+        bus.Filtros(orden="nombre_producto; DROP TABLE kid")
+
+
+# --- API: nuevas rutas ---
+
+FILA = {"isin": "ES0113900J37", "nombre_producto": "Cobas Renta, FI", "gestora_fuente": "cobas", "sri": 2,
+        "gastos_corrientes_pct": "0.600", "modelo": "kimi", "evidencias_ok": False,
+        "evidencias": json.dumps({"isin": {"evidencia": "ISIN: ES0113900J37", "aparece": True, "coherente": True},
+                                  "sri": {"evidencia": "clase 3", "aparece": True, "coherente": False}})}
+
+
+def test_fondos_filtros_nuevos_orden_y_paginacion():
+    c, db = cliente([dict(FILA, isin=f"X{i}") for i in range(5)])
+    r = c.get("/fondos", params={"gastos_max": 1, "periodo_max": 5, "texto": "renta", "orden": "gastos",
+                                 "desc": "true", "limite": 2, "desplazamiento": 1})
+    assert r.status_code == 200 and r.headers["x-total-count"] == "5"
+    assert [f["isin"] for f in r.json()] == ["X1", "X2"] and r.json()[0]["gastos_corrientes_pct"] == 0.6
+    sql, valores = db.ultima
+    assert "gastos_corrientes_pct <= :gastos_max" in sql and "DESC NULLS LAST" in sql
+    assert valores["texto"] == "%renta%" and valores["periodo_max"] == 5
+    assert c.get("/fondos", params={"orden": "isin; drop"}).status_code == 422
+
+
+def test_evidencias_de_un_fondo():
+    c, _ = cliente([dict(FILA)])
+    r = c.get("/fondos/es0113900j37/evidencias").json()
+    campos = {e["campo"]: e for e in r["campos"]}
+    assert len(campos) == 10 and campos["isin"]["verificado"] is True and campos["sri"]["verificado"] is False
+    assert campos["gestora"]["verificado"] is None  # sin revisión guardada
+
+
+def test_comparar():
+    c, db = cliente([dict(FILA, isin="ES0113900J37"), dict(FILA, isin="ES0000000001")])
+    r = c.get("/comparar", params={"isin": ["ES0000000001", "es0113900j37", "ES0000000009"]}).json()
+    assert [f["isin"] for f in r["fondos"]] == ["ES0000000001", "ES0113900J37"]
+    assert r["no_encontrados"] == ["ES0000000009"] and "IN (:i0, :i1, :i2)" in db.ultima[0]
+    assert c.get("/comparar", params={"isin": ["ES0113900J37"]}).status_code == 422
+
+
+def test_calidad():
+    c, _ = cliente([dict(FILA), dict(FILA, evidencias_ok=True, evidencias=None)])
+    q = c.get("/calidad").json()
+    assert (q["clases"], q["evidencias"], q["evidencias_verificadas"]) == (2, 2, 1)
+    assert q["por_campo"]["sri"] == {"con_valor": 2, "verificados": 0, "revisados": 1}
+    assert q["por_gestora"]["cobas"]["kid_verificados"] == 1
+
+
+class BedrockFalso:
+    def __init__(self, entrada=None, error=None):
+        self.entrada, self.error, self.llamadas = entrada, error, 0
+
+    def converse(self, **kw):
+        self.llamadas += 1
+        if self.error:
+            raise self.error
+        return {"stopReason": "tool_use", "output": {"message": {"content": [
+            {"toolUse": {"name": bus.HERRAMIENTA, "input": self.entrada}}]}}}
+
+
+def _config(modelo: str):
+    from kid_pipeline import Config
+
+    return lambda: Config(region="eu-west-3", bucket="", db_cluster_arn="", db_secret_arn="", db_name="kid",
+                          modelo_bedrock=modelo)
+
+
+def test_buscar_con_bedrock_y_respaldo_por_reglas(monkeypatch):
+    c, db = cliente([dict(FILA)])
+    api._interpretar.cache_clear()
+    falso = BedrockFalso({"sri_max": 3, "nombres": ["Cobas Renta, FI"], "explicacion": "Renta fija prudente"})
+    monkeypatch.setattr(api, "config", _config("global.moonshotai.kimi-k3.1"))
+    monkeypatch.setattr(api, "bedrock", lambda: falso)
+    r = c.get("/buscar", params={"q": "renta fija   prudente"}).json()
+    assert (r["interprete"], r["explicacion"], r["total"]) == ("bedrock", "Renta fija prudente", 1)
+    assert r["filtros"] == {"sri_max": 3, "nombres": ["Cobas Renta, FI"]}
+    c.get("/buscar", params={"q": "renta fija prudente"})
+    assert falso.llamadas == 1  # misma pregunta (salvo espacios): no se paga otra vez
+    monkeypatch.setattr(api, "bedrock", lambda: BedrockFalso(error=RuntimeError("AccessDenied")))
+    r = c.get("/buscar", params={"q": "cobas con SRI ≤ 4"}).json()
+    assert r["interprete"] == "reglas" and r["filtros"] == {"gestora": "cobas", "sri_max": 4}
+    assert "gestora_fuente = :gestora" in db.ultima[0]
+    monkeypatch.setattr(api, "config", _config(""))
+    api._interpretar.cache_clear()
+    assert c.get("/buscar", params={"q": "riesgo bajo"}).json()["interprete"] == "reglas"
+    assert c.get("/buscar", params={"q": "x" * 201}).status_code == 422
+
+
+# --- Aviso de KID cambiados por SNS (D-1.7) ---
+
+REG = {"gestora": "cobas", "isin_web": "ES0113900J37", "fondo": "Cobas Renta", "clase": "Clase A",
+       "url_pdf": "https://cobas/kid.pdf", "sha256": "a" * 64}
+
+
+def test_aviso_sin_cambios_no_se_envia():
+    assert mensaje_aviso({"nuevos": [], "cambiados": [], "desaparecidos": [], "sin_cambios": [REG]}) is None
+
+
+def test_aviso_de_cambios():
+    cambios = {"nuevos": [REG], "cambiados": [(REG, dict(REG, sha256="b" * 64))], "desaparecidos": [],
+               "sin_cambios": [REG] * 3}
+    asunto, cuerpo = mensaje_aviso(cambios)
+    assert asunto == "Fund KID: 1 nuevos, 1 cambiados, 0 desaparecidos"
+    assert asunto.isascii() and len(asunto) < 100 and "\n" not in asunto  # límites de SNS
+    assert "ES0113900J37" in cuerpo and "aaaaaaaaaaaa -> bbbbbbbbbbbb" in cuerpo and "Sin cambios: 3" in cuerpo
+
+    class SnsFalso:
+        def publish(self, **kw):
+            self.kw = kw
+            return {"MessageId": "m-1"}
+
+    sns = SnsFalso()
+    assert publicar_aviso(sns, "arn:sns", cambios) == "m-1" and sns.kw["TopicArn"] == "arn:sns"
+    assert publicar_aviso(sns, "arn:sns", {"nuevos": []}) is None
+
+
+def test_aviso_en_terraform_y_en_el_lote():
+    raiz = Path(__file__).parents[1]
+    tf = (raiz / "infra" / "datos.tf").read_text(encoding="utf-8")
+    assert 'resource "aws_sns_topic" "cambios"' in tf and 'protocol  = "email"' in tf
+    assert 'output "sns_topic_arn"' in (raiz / "infra" / "main.tf").read_text(encoding="utf-8")
+    assert "SNS_TOPIC_ARN=" in (raiz / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")

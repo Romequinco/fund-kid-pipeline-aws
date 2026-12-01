@@ -60,3 +60,17 @@ resource "aws_rds_cluster_instance" "kid" {
 locals {
   db_secret_arn = aws_rds_cluster.kid.master_user_secret[0].secret_arn
 }
+
+# Aviso por correo cuando cambia un KID (D-1.7). El lote publica al final de cada captura en AWS.
+# Cada correo de `emails_alertas` recibe un mensaje de AWS y tiene que confirmar la suscripción.
+
+resource "aws_sns_topic" "cambios" {
+  name = "fund-kid-cambios"
+}
+
+resource "aws_sns_topic_subscription" "cambios" {
+  for_each  = toset(var.emails_alertas)
+  topic_arn = aws_sns_topic.cambios.arn
+  protocol  = "email"
+  endpoint  = each.value
+}

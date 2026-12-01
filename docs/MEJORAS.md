@@ -15,18 +15,18 @@ decisión en [DECISIONES.md](DECISIONES.md) y se marca aquí.
 
 ## Extras para la nota (ampliaciones del enunciado)
 
-1. [ ] **Interfaz de Streamlit cuidada**, en varias páginas:
+1. [x] **Interfaz de Streamlit cuidada**, en varias páginas. Hecho con D-4.5 (01/12/2026):
    - **Explorador:** filtros por gestora, SRI, gastos y periodo; tabla ordenable y gráfico de gastos frente a riesgo.
    - **Ficha de cada fondo:** los 10 campos del KID, cada uno con su evidencia literal y su marca de verificado, y el
      enlace al PDF original de la gestora.
    - **Comparador:** de 2 a 4 clases lado a lado.
    - **Calidad de la extracción:** Kimi frente a Nova frente a las reglas, y las evidencias verificadas.
    - **Además:** tema visual propio y portada con las cifras clave.
-2. [ ] **Buscador en lenguaje natural** (ampliación del enunciado). Por ejemplo, «renta variable con SRI ≤ 4 y gastos
+2. [x] **Buscador en lenguaje natural** (ampliación del enunciado). Hecho con D-4.4 (01/12/2026), con respaldo por reglas. Por ejemplo, «renta variable con SRI ≤ 4 y gastos
    < 1 %»: Kimi lo convierte en filtros con salida estructurada y la API los aplica. Cuesta céntimos por pregunta.
-3. [ ] **Alertas por correo cuando cambia un KID** (ampliación del enunciado). Ya detectamos KID nuevos, cambiados y
+3. [x] **Alertas por correo cuando cambia un KID** (ampliación del enunciado). Hecho con D-1.7 (01/12/2026). Ya detectamos KID nuevos, cambiados y
    desaparecidos (D-1.6); falta publicarlo en SNS al final del lote semanal.
-4. [ ] **Mejoras de la API**, lo que necesiten 1 y 2:
+4. [x] **Mejoras de la API**, lo que necesiten 1 y 2. Hecho con D-4.4 (01/12/2026):
    - Filtros por gastos y periodo, ordenación y paginación.
    - `/comparar?isin=…`, `/fondos/{isin}/evidencias` y `/buscar`.
    - Ejemplos en `/docs`.
