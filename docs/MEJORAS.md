@@ -1,7 +1,15 @@
-# Mejoras pendientes
+# Mejoras
 
-Lista de extras propuestos el 26/11/2026, por orden de valor para la nota y la demo. Cuando se haga uno, se anota su
-decisión en [DECISIONES.md](DECISIONES.md) y se marca aquí.
+Extras propuestos el 26/11/2026, por orden de valor para la nota y la demo, y su estado a 02/12/2026. Cuando se hace
+uno, se anota su decisión en [DECISIONES.md](DECISIONES.md) y se marca aquí.
+
+## Pendiente antes de dar el proyecto por cerrado
+
+- [ ] **Lote semanal: esperar más a Aurora.** El lote del 30/11/2026 falló porque Aurora tardó en despertar más de los
+  ~30 s que reintenta `db.py` (D-3.1). Basta con ampliar la espera o despertar la base de datos al empezar.
+- [ ] **Aviso por correo con destinatarios reales.** El tema de SNS está desplegado, pero falta la variable de
+  repositorio `ALERTAS_EMAILS`, confirmar las suscripciones y probarlo con `avisar-prueba` (D-1.7).
+- [ ] **Confirmar la referencia entre los tres** (`revisado_por` en `data/referencia.json`, D-2.5).
 
 ## Coste (urgente: presupuesto de 14 $ al mes)
 
@@ -22,10 +30,12 @@ decisión en [DECISIONES.md](DECISIONES.md) y se marca aquí.
    - **Comparador:** de 2 a 4 clases lado a lado.
    - **Calidad de la extracción:** Kimi frente a Nova frente a las reglas, y las evidencias verificadas.
    - **Además:** tema visual propio y portada con las cifras clave.
-2. [x] **Buscador en lenguaje natural** (ampliación del enunciado). Hecho con D-4.4 (01/12/2026), con respaldo por reglas. Por ejemplo, «renta variable con SRI ≤ 4 y gastos
-   < 1 %»: Kimi lo convierte en filtros con salida estructurada y la API los aplica. Cuesta céntimos por pregunta.
-3. [x] **Alertas por correo cuando cambia un KID** (ampliación del enunciado). Hecho con D-1.7 (01/12/2026). Ya detectamos KID nuevos, cambiados y
-   desaparecidos (D-1.6); falta publicarlo en SNS al final del lote semanal.
+2. [x] **Buscador en lenguaje natural** (ampliación del enunciado). Hecho con D-4.4 (01/12/2026), con respaldo por
+   reglas, y comprobado en AWS el 02/12/2026. Por ejemplo, «los fondos de Cobas más baratos»: Kimi lo convierte en
+   filtros con salida estructurada y la API los aplica. Cuesta céntimos por pregunta.
+3. [x] **Alertas por correo cuando cambia un KID** (ampliación del enunciado). Hecho con D-1.7 (01/12/2026): al final
+   de cada captura en AWS se publica en SNS lo nuevo, cambiado y desaparecido que detecta D-1.6. Falta darle
+   destinatarios (arriba).
 4. [x] **Mejoras de la API**, lo que necesiten 1 y 2. Hecho con D-4.4 (01/12/2026):
    - Filtros por gastos y periodo, ordenación y paginación.
    - `/comparar?isin=…`, `/fondos/{isin}/evidencias` y `/buscar`.
@@ -43,8 +53,8 @@ decisión en [DECISIONES.md](DECISIONES.md) y se marca aquí.
 
 ## Compartir con el grupo
 
-- [ ] **GitHub:** añadir a los dos compañeros como colaboradores del repositorio. Así pueden hacer push, y el despliegue
-  funciona igual para ellos: entra en AWS por OIDC y no necesitan credenciales.
+- [x] **GitHub:** los dos compañeros son colaboradores del repositorio con permiso de escritura. Pueden hacer push, y el
+  despliegue funciona igual para ellos: entra en AWS por OIDC y no necesitan credenciales.
 - [ ] **AWS:** un usuario IAM por compañero, con consola y MFA, en un grupo `equipo`. Pueden ver S3, la base de datos y
   Bedrock y ejecutar `aws login` en su ordenador.
 - [ ] **Datos locales que no están en Git** (`data/`: referencia revisada, extracciones, Markdown):

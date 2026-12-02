@@ -169,7 +169,10 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
   la captura sigue: los PDF ya están guardados. `pipeline.py avisar-prueba` (también en Actions > AWS > Run workflow)
   manda un aviso de ejemplo para comprobar la suscripción.
 - **Coste:** ~0 $. Los primeros 1.000 correos al mes de SNS son gratis.
-- **Estado:** CERRADA (pendiente de comprobar en AWS tras el primer despliegue)
+- **Despliegue (01/12/2026):** el tema `fund-kid-cambios` está creado en AWS. La variable `ALERTAS_EMAILS` todavía no
+  está configurada, así que no hay suscripciones ni se ha recibido ningún correo real.
+- **Pendiente:** configurar `ALERTAS_EMAILS`, confirmar la suscripción y comprobar la entrega con `avisar-prueba`.
+- **Estado:** CERRADA (falta la comprobación con un correo real)
 
 ---
 
@@ -194,7 +197,9 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
 - **Solución de referencia del profesor:** LangChain (`ChatBedrockConverse.with_structured_output`, método
   `json_schema`) sobre el Markdown, con un modelo de terceros en `eu-west-3`. Usamos boto3 directamente: una
   dependencia menos y el mecanismo de salida estructurada a la vista.
-- **Estado:** ABIERTA hasta comprobar `toolChoice.tool` con el modelo real (D-2.2)
+- **Comprobado (26/11/2026):** Kimi K3.1 acepta `toolChoice.tool` con `strict: true` y extrae los 68 KID por esta vía
+  (D-2.2). El mecanismo `formato` queda como alternativa probada en los tests.
+- **Estado:** CERRADA
 
 ### D-2.2 · Modelo de Bedrock
 
@@ -267,7 +272,9 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
 
   Se guarda en `kid.evidencias` (JSONB), con `evidencias_ok` como resumen. Una evidencia que no cuadra se registra,
   no se corrige: es la lista de KID que hay que revisar a mano.
-- **Estado:** CERRADA (se revisa con los resultados de Bedrock real)
+- **Revisado con Bedrock real (26/11/2026):** las 680 evidencias de Kimi K3.1 aparecen en su KID y cuadran con su
+  valor; Nova 2 Lite se queda en 443 de 670 (D-2.2).
+- **Estado:** CERRADA
 
 ### D-2.5 · Extractor por reglas y conjunto de referencia
 
@@ -314,6 +321,10 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
   `init-db` y `cargar` funcionan con él. Aurora Serverless v2 tardó unos 7 minutos en crearse. Con `min_capacity = 0`
   se pausa sola, y la primera consulta tras la pausa tarda más mientras despierta.
 - **Decisión:** Aurora PostgreSQL Serverless v2 con Data API, como la referencia.
+- **Incidencia (30/11/2026):** el lote semanal falló en su primera escritura con `DatabaseResumingException`. Aurora
+  estaba en pausa y tardó en despertar más de los ~30 s que reintenta `db.BaseDatos._llamar`, un margen pensado para el
+  límite de 60 s que tenía entonces la Lambda de la API. No afectó a los datos ya cargados. **Pendiente:** ampliar la
+  espera (la Lambda admite ya 120 s) o despertar la base de datos antes de empezar el lote.
 - **Estado:** CERRADA
 
 ---
@@ -333,7 +344,7 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
   para Linux desde Windows (lección 13).
 - **Alternativa descartada por ahora:** AWS Lambda Web Adapter, que ejecuta uvicorn sin tocar el código pero añade una
   capa más que explicar.
-- **Estado:** CERRADA (se revisa si el Taller 2 usa otra opción)
+- **Estado:** CERRADA (la solución de referencia del taller 2 también sirve FastAPI desde Lambda con Function URL)
 
 ### D-4.3 · La aplicación se ejecuta en el navegador: Streamlit con stlite en S3 + CloudFront
 
@@ -419,7 +430,10 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
 - **Evidencia:** 22 tests nuevos sin AWS (esquema estricto, petición, lectura, reglas, SQL y rutas, con Bedrock falso).
   Las consultas de todas las rutas se probaron contra un PostgreSQL 16 local con la vista `kid_vigente` y datos
   simulados.
-- **Estado:** CERRADA (pendiente de probar `/buscar` con Kimi en AWS tras el despliegue)
+- **Comprobado en AWS (02/12/2026):** `/buscar` responde con `interprete: bedrock` y el modelo
+  `global.moonshotai.kimi-k3.1`. Como Kimi no admite `temperature`, la misma pregunta puede dar filtros algo distintos
+  entre llamadas, y una pregunta ambigua («renta variable») puede incluir clases de renta fija.
+- **Estado:** CERRADA
 
 ### D-4.5 · Interfaz en varias páginas
 
@@ -439,7 +453,9 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
 - **Tema propio:** colores en `streamlitConfig` de `index.html` (stlite).
 - **Evidencia:** las seis páginas se abrieron sin errores en Streamlit 1.67 local contra la API sobre PostgreSQL con
   datos simulados.
-- **Estado:** CERRADA (pendiente de verla en CloudFront tras el despliegue)
+- **Comprobado en CloudFront (02/12/2026):** las seis páginas cargan con los 68 KID. Las capturas del README están en
+  `docs/img/`.
+- **Estado:** CERRADA
 
 ---
 

@@ -5,7 +5,7 @@ Cifras: docs/MEJORAS.md (costes), docs/DECISIONES.md D-4.3 y D-4.4, src/kid_pipe
 """
 from html import escape
 
-from mapa import AMBAR, BLANCO, CLARO, FIGS, FONDO, LINEA, MEDIO, MONO, PANEL, SANS, T_LIN
+from mapa import AMBAR, BLANCO, CLARO, FIGS, LINEA, MEDIO, MONO, PANEL, SANS
 
 U = 4                      # unidades por mm
 P10 = 10 * 0.3528 * U      # 10 pt en unidades
@@ -63,7 +63,8 @@ def esquema_bd():
 
     def tabla(x, y, w, titulo, filas, borde=LINEA, sub=None):
         alto = 34 + 20 * len(filas) + (4 if sub else 0)
-        out = [f'<rect x="{x}" y="{y}" width="{w}" height="{alto}" fill="{PANEL}" stroke="{borde}" stroke-width="1.6"/>',
+        out = [f'<rect x="{x}" y="{y}" width="{w}" height="{alto}" fill="{PANEL}" stroke="{borde}" '
+               f'stroke-width="1.6"/>',
                t(x + 10, y + 23, titulo, 17, BLANCO, 600, fuente=MONO if "/" in titulo else SANS)]
         yy = y + 46
         for txt, col in filas:

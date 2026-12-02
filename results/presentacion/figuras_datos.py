@@ -7,10 +7,10 @@
 Unidades: mm (el viewBox coincide con el tamaño impreso), así font-size 3,6 = 10,2 pt.
 Uso, desde la raíz del repo: .venv/Scripts/python.exe results/presentacion/figuras_datos.py
 """
-from collections import defaultdict
-from pathlib import Path
 import glob
 import json
+from collections import defaultdict
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 FIGS = Path(__file__).resolve().parent / "figs"
@@ -25,7 +25,7 @@ FONT = "font-family:Bahnschrift,'Segoe UI',sans-serif;font-weight:300"
 
 
 def jsonl(p):
-    return [json.loads(l) for l in open(p, encoding="utf-8")]
+    return [json.loads(linea) for linea in open(p, encoding="utf-8")]
 
 
 def manifiestos():
@@ -80,9 +80,11 @@ def portada():
             out.append(t(x0, base - ph - filas * dy - 1.6, str(len(kids)), 4.2, TEXTO, weight=600))
         else:
             out.append(t(x0, base - 2, "ninguno", 3.6, GRIS))
-        out.append(f'<line x1="{x0}" y1="{base + 1.6}" x2="{x0 + colw - 1}" y2="{base + 1.6}" stroke="{GRIS}" stroke-width="0.3"/>')
+        out.append(f'<line x1="{x0}" y1="{base + 1.6}" x2="{x0 + colw - 1}" y2="{base + 1.6}" '
+                   f'stroke="{GRIS}" stroke-width="0.3"/>')
         out.append(t(x0, base + 8.6, str(s), 6.4, TEXTO, weight=600))
-    out.append(t(0, base + 15.4, "indicador resumido de riesgo (SRI, de 1 a 7) que Kimi K3.1 leyó en cada KID", 3.8, GRIS))
+    pie = "indicador resumido de riesgo (SRI, de 1 a 7) que Kimi K3.1 leyó en cada KID"
+    out.append(t(0, base + 15.4, pie, 3.8, GRIS))
     (FIGS / "portada.svg").write_text(svg(W, H, "".join(out)), encoding="utf-8")
 
 
@@ -102,7 +104,8 @@ def precision():
     p, c = 3.65, 3.05
     top = 13.0
     X0 = {"kimi": 6, "reglas": 53, "nova": 100}
-    grids = [("Kimi K3.1", X0["kimi"], AMBAR, "170/170"), ("Reglas", X0["reglas"], "#4F6B80", "170/170"), ("Nova 2 Lite", X0["nova"], "#8EA4B4", "159/170")]
+    grids = [("Kimi K3.1", X0["kimi"], AMBAR, "170/170"), ("Reglas", X0["reglas"], "#4F6B80", "170/170"),
+             ("Nova 2 Lite", X0["nova"], "#8EA4B4", "159/170")]
     out = []
     for nombre, x0, color, cifra in grids:
         out.append(t(x0, 6.0, nombre, 4.6, TEXTO, weight=600))
@@ -111,7 +114,8 @@ def precision():
                 x, y = x0 + j * p, top + i * p
                 malo = nombre.startswith("Nova") and i in fallos and campo in fallos[i][1]
                 if malo:
-                    out.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{c}" height="{c}" fill="none" stroke="{CORAL}" stroke-width="0.45"/>')
+                    out.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{c}" height="{c}" fill="none" '
+                               f'stroke="{CORAL}" stroke-width="0.45"/>')
                 else:
                     out.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{c}" height="{c}" fill="{color}"/>')
         ybot = top + len(ref) * p
@@ -121,22 +125,25 @@ def precision():
     out.append(t(X0["nova"], ybot + 13.6, "sin modo estricto", 3.6, GRIS))
     # anotaciones de los fallos de Nova
     ax = X0["nova"] + 10 * p + 2.5
-    for i, (tipo, cs) in fallos.items():
+    for i, (tipo, _cs) in fallos.items():
         d = ref[i]
         y = top + i * p + c / 2
         if tipo == "vacio":
-            out.append(f'<line x1="{X0["nova"] + 10 * p - 0.4}" y1="{y}" x2="{ax + 1}" y2="{y}" stroke="{CORAL}" stroke-width="0.35"/>')
+            out.append(f'<line x1="{X0["nova"] + 10 * p - 0.4}" y1="{y}" x2="{ax + 1}" y2="{y}" '
+                       f'stroke="{CORAL}" stroke-width="0.35"/>')
             out.append(t(ax + 2, y + 1.2, f"{d['fondo'].replace('Bestinver ', '')}", 3.6, CORAL))
             out.append(t(ax + 2, y + 5.6, f"{d['clase'].replace('Clase', 'clase')}: sin datos", 3.6, CORAL))
         else:
             j = campos.index("sri")
             xs = X0["nova"] + j * p + c / 2
-            out.append(f'<polyline points="{xs},{y + c / 2} {xs},{y + 6.2} {ax + 1},{y + 6.2}" fill="none" stroke="{CORAL}" stroke-width="0.35"/>')
+            out.append(f'<polyline points="{xs},{y + c / 2} {xs},{y + 6.2} {ax + 1},{y + 6.2}" fill="none" '
+                       f'stroke="{CORAL}" stroke-width="0.35"/>')
             out.append(t(ax + 2, y + 7.4, f"{d['fondo'].replace('Bestinver ', '')}:", 3.6, CORAL))
             out.append(t(ax + 2, y + 11.8, "SRI 7 en lugar de 5", 3.6, CORAL))
     # ejes: qué es una fila y qué es una columna
     out.append(t(X0["kimi"], 10.6, "10 campos del Anexo A →", 3.6, GRIS))
-    out.append(f'<text font-size="3.6" fill="{GRIS}" transform="translate(1.2,{top}) rotate(90)">17 KID revisados a mano →</text>')
+    out.append(f'<text font-size="3.6" fill="{GRIS}" transform="translate(1.2,{top}) rotate(90)">'
+               '17 KID revisados a mano →</text>')
     (FIGS / "precision.svg").write_text(svg(W, H, "".join(out)), encoding="utf-8")
 
 
@@ -165,9 +172,11 @@ def capturas():
             if tipo == "lleno":
                 out.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{c}" height="{c * 1.3:.2f}" fill="{col}"/>')
             elif tipo == "borde":
-                out.append(f'<rect x="{x + .2:.2f}" y="{y + .2:.2f}" width="{c - .4}" height="{c * 1.3 - .4:.2f}" fill="none" stroke="{col}" stroke-width="0.35"/>')
+                out.append(f'<rect x="{x + .2:.2f}" y="{y + .2:.2f}" width="{c - .4}" height="{c * 1.3 - .4:.2f}" '
+                           f'fill="none" stroke="{col}" stroke-width="0.35"/>')
             else:
-                out.append(f'<rect x="{x + .2:.2f}" y="{y + .2:.2f}" width="{c - .4}" height="{c * 1.3 - .4:.2f}" fill="none" stroke="{col}" stroke-width="0.3" stroke-dasharray="0.6 0.6"/>')
+                out.append(f'<rect x="{x + .2:.2f}" y="{y + .2:.2f}" width="{c - .4}" height="{c * 1.3 - .4:.2f}" '
+                           f'fill="none" stroke="{col}" stroke-width="0.3" stroke-dasharray="0.6 0.6"/>')
         out.append(t(x0, y + 7.3, texto, 3.6, AMBAR if k == 1 else (CLARO if k == 2 else GRIS)))
     # gestoras debajo
     y = 2 + 3 * 11.5 - 1.5

@@ -11,10 +11,10 @@ interfaz. Las PNG van a <carpeta>/png/diapo_NN.png.
 
 Uso: .venv/Scripts/python.exe results/presentacion/build.py results/presentacion
 """
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import fitz  # PyMuPDF (viene con pymupdf4llm)
 
