@@ -322,9 +322,14 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
   se pausa sola, y la primera consulta tras la pausa tarda más mientras despierta.
 - **Decisión:** Aurora PostgreSQL Serverless v2 con Data API, como la referencia.
 - **Incidencia (30/11/2026):** el lote semanal falló en su primera escritura con `DatabaseResumingException`. Aurora
-  estaba en pausa y tardó en despertar más de los ~30 s que reintenta `db.BaseDatos._llamar`, un margen pensado para el
-  límite de 60 s que tenía entonces la Lambda de la API. No afectó a los datos ya cargados. **Pendiente:** ampliar la
-  espera (la Lambda admite ya 120 s) o despertar la base de datos antes de empezar el lote.
+  estaba en pausa y tardó en despertar más de los ~30 s que reintentaba `db.BaseDatos._llamar`, un margen pensado para
+  el límite de 60 s que tenía entonces la Lambda de la API. No afectó a los datos ya cargados.
+- **Arreglo (02/12/2026):** la espera máxima es un parámetro de `BaseDatos` (`espera_max`), con esperas crecientes de
+  1, 2, 3, 5, 8, 13 y después 15 s.
+  - **API:** `ESPERA_API` = 60 s. La Lambda tiene 120 s, y `/buscar` necesita además tiempo para Bedrock.
+  - **Lote:** `ESPERA_LOTE` = 300 s. `pipeline.base_datos` despierta la base de datos con un `SELECT 1` nada más
+    empezar, antes de descargar nada, para que la espera no caiga a mitad de la captura.
+  - **Tests:** el lote aguanta un Aurora que tarda ~107 s en despertar y la API se rinde a los 60 s.
 - **Estado:** CERRADA
 
 ---
@@ -384,7 +389,7 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
   - **Primera carga:** tarda unos segundos, porque el navegador descarga Pyodide (unos 20 MB, que luego quedan en
     caché).
   - **Limitaciones de stlite:** solo admite librerías disponibles en Pyodide; pandas y requests lo están.
-  - **Aurora:** la primera consulta tras la pausa automática puede tardar. La API reintenta mientras despierta (D-3.1)
+  - **Aurora:** la primera consulta tras la pausa automática puede tardar. La API reintenta hasta 60 s mientras despierta (D-3.1)
     y la aplicación muestra un aviso si aun así falla.
 - **Evidencia:** probado en local y desplegado el 26/11/2026 en https://d3ch9nn1c2vunf.cloudfront.net, con 68 clases,
   la tabla y el gráfico.

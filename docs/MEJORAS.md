@@ -5,8 +5,9 @@ uno, se anota su decisión en [DECISIONES.md](DECISIONES.md) y se marca aquí.
 
 ## Pendiente antes de dar el proyecto por cerrado
 
-- [ ] **Lote semanal: esperar más a Aurora.** El lote del 30/11/2026 falló porque Aurora tardó en despertar más de los
-  ~30 s que reintenta `db.py` (D-3.1). Basta con ampliar la espera o despertar la base de datos al empezar.
+- [x] **Lote semanal: esperar más a Aurora.** El lote del 30/11/2026 falló porque Aurora tardó en despertar más de los
+  ~30 s que reintentaba `db.py`. Hecho el 02/12/2026: el lote la despierta al empezar y espera hasta 5 minutos, y la API
+  hasta 60 s (D-3.1).
 - [ ] **Aviso por correo con destinatarios reales.** El tema de SNS está desplegado, pero falta la variable de
   repositorio `ALERTAS_EMAILS`, confirmar las suscripciones y probarlo con `avisar-prueba` (D-1.7).
 - [ ] **Confirmar la referencia entre los tres** (`revisado_por` en `data/referencia.json`, D-2.5).

@@ -59,7 +59,7 @@ resource "aws_lambda_function" "api" {
   package_type  = "Image"
   image_uri     = "${aws_ecr_repository.api.repository_url}:${var.api_image_tag}"
   role          = aws_iam_role.api.arn
-  timeout       = 120 # Aurora tarda en despertar (db.py reintenta ~30 s) y /buscar llama a Bedrock
+  timeout       = 120 # Aurora tarda en despertar (db.py espera hasta 60 s, ESPERA_API) y /buscar llama a Bedrock
   memory_size   = 512
 
   environment {

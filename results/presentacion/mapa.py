@@ -70,7 +70,7 @@ zona(0, 178, 182, 262, "GitHub Actions", {"gh", "cap", "eje"})
 caja(12, 212, 158, 76, [("t", "lote"), ("s", "lunes, 6:00 UTC"), ("s", "capture · extract")],
      {"cap", "gh", "eje", "lote"})
 caja(12, 298, 158, 72, [("t", "deploy"), ("s", "en cada push a main"), ("s", "terraform apply")], {"gh"})
-caja(12, 380, 158, 50, [("t", "ci.yml"), ("s", "131 tests · ruff")], {"gh"})
+caja(12, 380, 158, 50, [("t", "ci.yml"), ("s", "134 tests · ruff")], {"gh"})
 flecha([(150, 150), (150, 212)], {"cap", "eje"}, rotulos=[(142, 172, "PDF", "end")])
 
 # --- AWS

@@ -6,6 +6,7 @@ Las cargas son idempotentes: `ON CONFLICT` sobre el SHA-256 del documento (D-1.2
 from __future__ import annotations
 
 import json
+import logging
 import time
 from datetime import date, datetime
 from decimal import Decimal
@@ -15,6 +16,12 @@ from .capture import Documento
 from .schema import Kid
 
 SQL_ESQUEMA = Path(__file__).with_name("schema.sql")
+
+log = logging.getLogger(__name__)
+
+# Cuánto se espera, como mucho, a que Aurora despierte de la pausa automática (D-3.1).
+ESPERA_API = 60  # s: la Lambda de la API tiene 120 s y /buscar llama además a Bedrock
+ESPERA_LOTE = 300  # s: el lote no tiene prisa, y tras días en pausa Aurora puede tardar más de 30 s (30/11/2026)
 
 UPSERT_DOCUMENTO = """
 INSERT INTO documentos (sha256, gestora_fuente, url_pdf, url_ficha, s3_key, bytes, descargado_en)
@@ -58,24 +65,43 @@ def parametro(nombre: str, valor) -> dict:
     return {"name": nombre, "value": {"stringValue": str(valor)}}
 
 
+def esperas(maximo: float):
+    """Esperas crecientes (1, 2, 3, 5, 8, 13 y después 15 s cada una) que suman exactamente `maximo` segundos."""
+    a, b, total = 1, 2, 0.0
+    while total < maximo:
+        paso = min(a, 15, maximo - total)
+        yield paso
+        total += paso
+        a, b = b, a + b
+
+
 class BaseDatos:
-    def __init__(self, rds_data, cluster_arn: str, secret_arn: str, database: str) -> None:
+    def __init__(self, rds_data, cluster_arn: str, secret_arn: str, database: str,
+                 espera_max: float = ESPERA_API) -> None:
         self.rds, self.destino = rds_data, {"resourceArn": cluster_arn, "secretArn": secret_arn, "database": database}
+        self.espera_max = espera_max
 
     def _llamar(self, **kw) -> dict:
         """`execute_statement` con reintentos mientras Aurora despierta de la pausa automática (D-3.1).
 
-        Con `min_capacity = 0`, la primera consulta tras un rato sin uso recibe `DatabaseResumingException` durante
-        unos segundos. Se reintenta con espera creciente hasta ~30 s (el límite de la Lambda de la API es 60 s).
+        Con `min_capacity = 0`, la primera consulta tras un rato sin uso recibe `DatabaseResumingException` hasta que
+        Aurora arranca: unos 15 s de costumbre, más si llevaba días en pausa. Se reintenta con espera creciente durante
+        `espera_max` segundos: `ESPERA_API` en la Lambda y `ESPERA_LOTE` en el lote.
         """
-        for espera in (1, 2, 3, 5, 8, 11, 0):
+        for i, espera in enumerate((*esperas(self.espera_max), 0)):
             try:
                 return self.rds.execute_statement(**kw, **self.destino)
             except Exception as e:  # botocore.errorfactory.DatabaseResumingException (cliente generado)
                 if type(e).__name__ != "DatabaseResumingException" or not espera:
                     raise
+                if i == 0:
+                    log.info("Aurora está despertando de la pausa; se reintenta hasta %d s", self.espera_max)
                 time.sleep(espera)
         raise AssertionError("inalcanzable")
+
+    def despertar(self) -> None:
+        """Una consulta trivial al empezar: si Aurora está en pausa, se espera aquí y no a mitad del trabajo."""
+        self.consultar("SELECT 1 AS ok")
 
     def ejecutar(self, sql: str, **valores) -> dict:
         params = [parametro(k, v) for k, v in valores.items()]

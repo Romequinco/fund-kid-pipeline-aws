@@ -1207,6 +1207,63 @@ def test_data_api_reintenta_mientras_aurora_despierta(monkeypatch):
         BaseDatos(RdsRota(), "c", "s", "kid").consultar("SELECT 1")
 
 
+def test_esperas_a_aurora_crecen_y_suman_el_maximo():
+    from kid_pipeline.db import ESPERA_API, ESPERA_LOTE, esperas
+
+    assert list(esperas(ESPERA_API)) == [1, 2, 3, 5, 8, 13, 15, 13]
+    lote = list(esperas(ESPERA_LOTE))
+    assert sum(lote) == ESPERA_LOTE and max(lote) == 15
+    assert list(esperas(0)) == []
+
+
+def test_el_lote_espera_mas_que_la_api_a_que_aurora_despierte(monkeypatch):
+    """30/11/2026: Aurora tardó más de 30 s en despertar y el lote se paró (D-3.1). El lote espera hasta 5 minutos."""
+    import kid_pipeline.db as db_mod
+
+    class DatabaseResumingException(Exception):
+        pass
+
+    class RdsLenta:  # despierta al undécimo intento: ~107 s de espera acumulada
+        def __init__(self):
+            self.intentos = 0
+
+        def execute_statement(self, **kw):
+            self.intentos += 1
+            if self.intentos <= 10:
+                raise DatabaseResumingException("resuming")
+            return {"formattedRecords": "[{\"ok\": 1}]"}
+
+    dormido = []
+    monkeypatch.setattr(db_mod.time, "sleep", dormido.append)
+    with pytest.raises(DatabaseResumingException):
+        BaseDatos(RdsLenta(), "c", "s", "kid").despertar()  # la API se rinde a los 60 s
+    assert sum(dormido) == db_mod.ESPERA_API
+
+    dormido.clear()
+    BaseDatos(RdsLenta(), "c", "s", "kid", espera_max=db_mod.ESPERA_LOTE).despertar()
+    assert len(dormido) == 10 and 60 < sum(dormido) < db_mod.ESPERA_LOTE
+
+
+def test_el_lote_despierta_la_base_de_datos_antes_de_empezar(monkeypatch):
+    import types
+
+    import boto3
+
+    from kid_pipeline.db import ESPERA_LOTE
+
+    llamadas = []
+
+    class Rds:
+        def execute_statement(self, **kw):
+            llamadas.append(kw["sql"])
+            return {"formattedRecords": "[]"}
+
+    monkeypatch.setattr(boto3, "client", lambda servicio, **kw: Rds())
+    cfg = types.SimpleNamespace(region="eu-west-3", db_cluster_arn="c", db_secret_arn="s", db_name="kid")
+    db = pipeline.base_datos(cfg)
+    assert db.espera_max == ESPERA_LOTE and llamadas == ["SELECT 1 AS ok"]
+
+
 def test_web_estatica_bien_cableada(tmp_path, monkeypatch):
     """index.html (stlite) carga el mismo dashboard.py y la URL de la API que escribe Terraform (D-4.3)."""
     import re as _re

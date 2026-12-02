@@ -58,6 +58,18 @@ from kid_pipeline.storage import (
 )
 
 log = logging.getLogger("pipeline")
+
+
+def base_datos(cfg: Config):
+    """La base de datos del lote: la despierta al empezar y espera hasta `ESPERA_LOTE` a que Aurora arranque (D-3.1)."""
+    import boto3
+
+    from kid_pipeline.db import ESPERA_LOTE, BaseDatos
+
+    db = BaseDatos(boto3.client("rds-data", region_name=cfg.region), cfg.db_cluster_arn, cfg.db_secret_arn,
+                   cfg.db_name, espera_max=ESPERA_LOTE)
+    db.despertar()
+    return db
 RAIZ_LOCAL = Path(__file__).resolve().parents[1] / "data"
 MINIMOS = {"documentos": 15, "fuentes": 2}  # enunciado §4
 MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
@@ -74,11 +86,9 @@ def capture(gestoras: list[str], local: Path | None, dry_run: bool = False) -> t
     if local is None and not dry_run:
         import boto3
 
-        from kid_pipeline.db import BaseDatos
         cfg = Config.desde_entorno()
         s3 = boto3.client("s3", region_name=cfg.region)
-        db = BaseDatos(boto3.client("rds-data", region_name=cfg.region), cfg.db_cluster_arn, cfg.db_secret_arn,
-                       cfg.db_name)
+        db = base_datos(cfg)
     if dry_run:
         anteriores, leer = [], None
     elif local is not None:
@@ -368,13 +378,12 @@ def cargar(raiz: Path, extraccion: Path | None = None) -> dict:
     """
     import boto3
 
-    from kid_pipeline.db import BaseDatos
 
     cfg = Config.desde_entorno()
     if not (cfg.bucket and cfg.db_cluster_arn and cfg.db_secret_arn):
         raise SystemExit("Faltan KID_BUCKET, DB_CLUSTER_ARN o DB_SECRET_ARN (salidas de terraform -chdir=infra output)")
     s3 = boto3.client("s3", region_name=cfg.region)
-    db = BaseDatos(boto3.client("rds-data", region_name=cfg.region), cfg.db_cluster_arn, cfg.db_secret_arn, cfg.db_name)
+    db = base_datos(cfg)
     manifiestos = sorted((raiz / "manifest").glob("*.jsonl"))
     for m in manifiestos:
         s3.put_object(Bucket=cfg.bucket, Key=f"manifest/{m.name}", Body=m.read_bytes(),
@@ -395,7 +404,6 @@ def cargar(raiz: Path, extraccion: Path | None = None) -> dict:
 def extract(todos: bool) -> None:
     import boto3
 
-    from kid_pipeline.db import BaseDatos
     from kid_pipeline.extract import extraer, revisar
     from kid_pipeline.schema import faltan_obligatorios
     from kid_pipeline.texto import kid_markdown
@@ -403,7 +411,7 @@ def extract(todos: bool) -> None:
     cfg = Config.desde_entorno()
     s3 = boto3.client("s3", region_name=cfg.region)
     bedrock = boto3.client("bedrock-runtime", region_name=cfg.region)
-    db = BaseDatos(boto3.client("rds-data", region_name=cfg.region), cfg.db_cluster_arn, cfg.db_secret_arn, cfg.db_name)
+    db = base_datos(cfg)
     filtro = "" if todos else "WHERE NOT EXISTS (SELECT 1 FROM kid k WHERE k.documento_sha256 = d.sha256)"
     for fila in db.consultar(f"SELECT sha256, s3_key FROM documentos d {filtro} ORDER BY descargado_en"):
         md = kid_markdown(s3.get_object(Bucket=cfg.bucket, Key=fila["s3_key"])["Body"].read())  # D-2.3
@@ -664,12 +672,7 @@ def main() -> int:
     args = p.parse_args()
 
     if args.fase == "init-db":
-        import boto3
-
-        from kid_pipeline.db import BaseDatos
-        cfg = Config.desde_entorno()
-        BaseDatos(boto3.client("rds-data", region_name=cfg.region), cfg.db_cluster_arn, cfg.db_secret_arn,
-                  cfg.db_name).crear_esquema()
+        base_datos(Config.desde_entorno()).crear_esquema()
     elif args.fase == "avisar-prueba":
         print("Aviso publicado:", avisar_prueba())
     elif args.fase == "capture":

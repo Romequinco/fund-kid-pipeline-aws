@@ -9,7 +9,7 @@ servidos desde AWS**
 ![AWS](https://img.shields.io/badge/AWS-S3%20·%20Bedrock%20·%20Aurora%20·%20Lambda%20·%20CloudFront-FF9900?logo=amazonwebservices&logoColor=white)
 ![Terraform](https://img.shields.io/badge/Terraform-IaC-7B42BC?logo=terraform&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-OIDC-2088FF?logo=githubactions&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-131-2F9E6E)
+![Tests](https://img.shields.io/badge/tests-134-2F9E6E)
 
 Máster MIAX · Módulo Cloud · Práctica B7 · Entrega del 2 de diciembre de 2026<br>
 Óscar Romero Quincoces · Fernando Dapena Tauste · Daniel García López
@@ -190,7 +190,10 @@ Los 68 KID según el SRI que Kimi leyó en cada uno. Ninguna clase pasa de SRI 5
 ### 3. Base de datos
 
 **Aurora PostgreSQL Serverless v2** con la **Data API**: se consulta por HTTPS con permisos de IAM, así que ni el lote ni
-la Lambda necesitan estar dentro de la VPC. Se pausa sola a los 10 minutos sin uso (`min_capacity = 0`).
+la Lambda necesitan estar dentro de la VPC. Se pausa sola a los 10 minutos sin uso (`min_capacity = 0`), y la primera
+consulta después tiene que esperar a que despierte: unos 15 s de costumbre, más si llevaba días en pausa. La API
+reintenta hasta 60 s; el lote despierta la base de datos nada más empezar y espera hasta 5 minutos
+([D-3.1](docs/DECISIONES.md#d-31--motor-de-base-de-datos)).
 
 - `documentos`: un registro por PDF, con el **SHA-256 como clave**. Procesar dos veces el mismo PDF no duplica nada.
 - `kid`: los 10 campos extraídos, el modelo que los extrajo y las evidencias (JSONB), con `evidencias_ok` como resumen.
@@ -241,7 +244,7 @@ Todo está en Terraform, repartido en dos raíces ([D-5.1](docs/DECISIONES.md#d-
 
 | Workflow | Cuándo | Qué hace |
 |---|---|---|
-| `ci.yml` | Cada push y cada pull request | `ruff`, 131 tests sin AWS, construcción de las dos imágenes y `terraform validate` |
+| `ci.yml` | Cada push y cada pull request | `ruff`, 134 tests sin AWS, construcción de las dos imágenes y `terraform validate` |
 | `deploy.yml` · `deploy` | Push a `main` que toque `src/`, `infra/` o `pyproject.toml` | Sube las imágenes a ECR, etiquetadas con el commit, y aplica `infra/` |
 | `deploy.yml` · `lote` | Lunes a las 6:00 UTC, o a mano | `capture` y `extract`: solo descarga y paga lo nuevo, y avisa por SNS de lo que cambió |
 
@@ -287,7 +290,7 @@ El presupuesto del máster es de 14 $ al mes. Gasto puntual ya hecho: ~3,5 $ de 
 │   ├── api.py                    FastAPI + Mangum en Lambda
 │   ├── dashboard.py              Streamlit en seis páginas; solo lee de la API
 │   ├── index.html                carga stlite y monta dashboard.py (S3 + CloudFront)
-│   └── test_pipeline.py          131 tests sin AWS (clientes falsos)
+│   └── test_pipeline.py          134 tests sin AWS (clientes falsos)
 ├── infra/                        Terraform
 │   ├── main.tf  datos.tf  servicios.tf    proveedor y variables · S3, Aurora y SNS · Lambda, ECR, CloudFront y ECS Express
 │   ├── api.Dockerfile  dashboard.Dockerfile
@@ -310,7 +313,7 @@ En Windows (PowerShell), desde la carpeta del proyecto:
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pytest                            # 131 tests sin AWS
+.\.venv\Scripts\python.exe -m pytest                            # 134 tests sin AWS
 ```
 
 Captura y extracción en local. Los PDF, el Markdown y las extracciones van a `data/`, que no se versiona.
@@ -374,9 +377,9 @@ Terraform como variables de entorno (ver [`.env.example`](.env.example)) y se ej
 
 ## Limitaciones conocidas
 
-- **El lote del 30/11/2026 falló.** Aurora estaba en pausa y tardó en despertar más de los ~30 s que reintenta
-  `db.py`, así que la captura se detuvo en la primera escritura (`DatabaseResumingException`). Los datos en AWS no se
-  vieron afectados. Falta ampliar ese margen para el lote ([D-3.1](docs/DECISIONES.md#d-31--motor-de-base-de-datos)).
+- **La primera visita tras un rato sin uso es lenta.** Aurora tiene que despertar de su pausa. Si tarda más de 60 s,
+  la API devuelve un error y basta con recargar. El lote espera hasta 5 minutos: el del 30/11/2026 falló porque
+  entonces solo esperaba 30 s ([D-3.1](docs/DECISIONES.md#d-31--motor-de-base-de-datos)).
 - **El aviso por correo está desplegado pero sin destinatarios.** El tema de SNS existe, pero la variable
   `ALERTAS_EMAILS` no está configurada, así que todavía no se ha recibido ningún correo real
   ([D-1.7](docs/DECISIONES.md#d-17--aviso-por-correo-cuando-cambia-un-kid)).
@@ -397,7 +400,7 @@ Terraform como variables de entorno (ver [`.env.example`](.env.example)) y se ej
 |---|---|
 | ★ Comparar la calidad de varios modelos: Kimi K3.1 frente a Nova 2 Lite frente a reglas | [D-2.2](docs/DECISIONES.md#d-22--modelo-de-bedrock) |
 | ★ Medir la precisión con KID revisados a mano: 17 KID, 170 campos | [D-2.5](docs/DECISIONES.md#d-25--extractor-por-reglas-y-conjunto-de-referencia) |
-| ★ Tests y validaciones en GitHub: 131 tests, ruff, `terraform validate` y las imágenes | [`ci.yml`](.github/workflows/ci.yml) |
+| ★ Tests y validaciones en GitHub: 134 tests, ruff, `terraform validate` y las imágenes | [`ci.yml`](.github/workflows/ci.yml) |
 | ★ Alertas cuando cambia un KID: nuevos, cambiados o desaparecidos, con aviso por SNS | [D-1.6](docs/DECISIONES.md#d-16--capturas-incrementales-y-aviso-de-cambios), [D-1.7](docs/DECISIONES.md#d-17--aviso-por-correo-cuando-cambia-un-kid) |
 | ★ Buscador en lenguaje natural con salida estructurada estricta y respaldo por reglas | [D-4.4](docs/DECISIONES.md#d-44--mejoras-de-la-api-y-buscador-en-lenguaje-natural) |
 | API ampliada: filtros, orden, paginación, `/comparar`, `/evidencias` y `/calidad` | [D-4.4](docs/DECISIONES.md#d-44--mejoras-de-la-api-y-buscador-en-lenguaje-natural) |
@@ -450,7 +453,7 @@ El material de clase no se versiona: quien lo necesite lo copia en `docs/raw/`.
 - [x] Mejoras (01/12/2026): API ampliada, buscador en lenguaje natural, interfaz en seis páginas y aviso por SNS
 - [x] Presentación y guía de la exposición ([`results/presentacion/`](results/presentacion/))
 - [ ] Taller 3: exposición con demo en directo
-- [ ] Lote semanal: ampliar la espera a Aurora tras el fallo del 30/11/2026
+- [x] Lote semanal: despierta Aurora al empezar y espera hasta 5 minutos (arreglo del fallo del 30/11/2026)
 - [ ] Aviso por correo: configurar `ALERTAS_EMAILS` y probarlo con `avisar-prueba`
 
 ## Licencia
