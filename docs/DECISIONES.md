@@ -330,6 +330,9 @@ un correlativo. El estado es `ABIERTA` o `CERRADA`. Las decisiones se añaden al
   - **Lote:** `ESPERA_LOTE` = 300 s. `pipeline.base_datos` despierta la base de datos con un `SELECT 1` nada más
     empezar, antes de descargar nada, para que la espera no caiga a mitad de la captura.
   - **Tests:** el lote aguanta un Aurora que tarda ~107 s en despertar y la API se rinde a los 60 s.
+  - **Comprobado en AWS (02/12/2026):** con Aurora en pausa, el lote `capture-extract` lanzado a mano registró «Aurora
+    está despertando de la pausa», esperó y terminó sin errores: 68 KID sin cambios (304), 0 nuevos y nada pendiente
+    de extraer. Después, todas las rutas de la API respondieron (68 clases, 680/680 evidencias y `/buscar` con Kimi).
 - **Estado:** CERRADA
 
 ---
