@@ -1,0 +1,25 @@
+<section class="slide">
+  <div class="tema"><span>Anexo A · Terraform en dos raíces y GitHub Actions con OIDC</span></div>
+  <h1>Un push a main lo despliega todo, sin claves guardadas</h1>
+  <div class="cuerpo">
+    <div style="width:92mm; flex:none">
+      <img src="figs/mapa_github.svg" alt="Recorte del mapa: GitHub Actions y la zona de bootstrap de AWS, resaltados">
+      <div class="nums" style="margin-top:4mm">
+        <div><div class="n">0 <small>claves de AWS en GitHub</small></div><div class="d">Actions pide un token OIDC en cada ejecución.</div></div>
+      </div>
+    </div>
+    <div class="txt">
+      <div class="carril">
+        <div class="cuando">En cada push a <code>main</code></div>
+        <div class="cadena"><span><code>ci.yml</code>: ruff, 131 tests, imágenes y <code>terraform validate</code></span></div>
+        <div class="cadena"><span>imágenes a ECR</span><i></i><span>etiqueta = SHA del commit</span><i></i><span><code>terraform apply</code></span></div>
+      </div>
+      <div class="carril">
+        <div class="cuando">Cada lunes a las 6:00 UTC, o a mano</div>
+        <div class="cadena"><span><code>terraform output</code></span><i></i><span>capture</span><i></i><span>extract</span><i></i><span>SNS si algo cambió</span></div>
+      </div>
+      <p style="margin-top:6mm"><code>infra/bootstrap</code> se aplica una vez en local: crea el rol con el que entra Actions, que no puede crearlo él mismo. El resto de <code>infra/</code> lo aplica Actions.</p>
+      <p class="gris" style="margin-top:3mm">Sin <code>DESPLEGAR=true</code> en el repositorio, <code>deploy.yml</code> no despliega nada.</p>
+    </div>
+  </div>
+</section>

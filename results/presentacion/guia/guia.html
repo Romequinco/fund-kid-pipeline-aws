@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La práctica explicada para cualquiera · Fund KID Pipeline AWS</title>
+<style>
+@page { size: A4; margin: 11mm 12mm 10mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: Bahnschrift, "Segoe UI", sans-serif; font-weight: 300; font-size: 9.4pt; line-height: 1.32; color: #14212C; }
+p { margin: 0; }
+b { font-weight: 600; color: #10273A; }
+code { font-family: Consolas, monospace; font-size: 0.9em; color: #10273A; }
+.am { color: #9A6B00; font-weight: 600; }
+.bes { color: #2F78B0; font-weight: 600; } .cob { color: #C4593A; font-weight: 600; } .azv { color: #2E9A6E; font-weight: 600; }
+
+/* cabecera */
+.cab { background: #10273A; color: #EAF0F4; padding: 5mm 6mm 4.5mm; display: flex; gap: 7mm; align-items: flex-end; }
+.cab h1 { font-size: 20pt; font-weight: 600; line-height: 1.05; margin: 0; color: #fff; }
+.cab .q { font-size: 9pt; color: #9FB3C2; margin-top: 1.2mm; }
+.cab .idea { flex: 1; border-left: 0.8mm solid #F5B301; padding-left: 4mm; font-size: 9.6pt; line-height: 1.35; color: #EAF0F4; }
+.cab .idea b { color: #F5B301; }
+.cab > div:first-child { width: 62mm; flex: none; }
+
+/* una diapositiva */
+.d { display: grid; grid-template-columns: 52mm 1fr; column-gap: 5mm; padding: 3.6mm 0 3.4mm; border-bottom: 0.3mm solid #D6DDE4; break-inside: avoid; }
+.d img { width: 52mm; display: block; border: 0.2mm solid #10273A; }
+.d .meta { font-size: 8.4pt; color: #5B6B78; margin-top: 1.4mm; line-height: 1.25; }
+.d h2 { font-size: 11.5pt; font-weight: 600; color: #10273A; margin: 0 0 1.2mm; line-height: 1.15; display: flex; gap: 2.4mm; align-items: baseline; }
+.d h2 .k { flex: none; width: 5.4mm; height: 5.4mm; border-radius: 50%; background: #F5B301; color: #10273A; font-size: 9pt;
+           text-align: center; line-height: 5.4mm; position: relative; top: -0.4mm; }
+.d p + p { margin-top: 1.2mm; }
+.dilo { background: #F3F5F7; border-left: 0.8mm solid #10273A; padding: 1.4mm 2.6mm; }
+.preg { color: #33434F; }
+.preg b { color: #9A6B00; }
+
+.salto { break-before: page; }
+h3 { font-size: 12pt; font-weight: 600; color: #10273A; margin: 0 0 2mm; padding-bottom: 1mm; border-bottom: 0.6mm solid #F5B301; }
+
+/* página 3 */
+.dos { display: grid; grid-template-columns: 1fr 1fr; column-gap: 7mm; }
+.glos { display: grid; grid-template-columns: 27mm 1fr; column-gap: 2.5mm; row-gap: 1.1mm; margin-bottom: 4mm; }
+.glos dt { font-weight: 600; color: #10273A; margin: 0; }
+.glos dd { margin: 0; }
+.lista > div { padding: 1.4mm 0; border-bottom: 0.25mm solid #D6DDE4; }
+.lista > div:last-child { border-bottom: 0; }
+.lista .l { display: inline-block; width: 5mm; font-weight: 600; color: #9A6B00; }
+.qa > div { margin-bottom: 2mm; }
+.qa .p { font-weight: 600; color: #10273A; }
+.cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin-top: 4mm; }
+.cifras div { background: #10273A; color: #C5D3DD; padding: 2mm 2.6mm; font-size: 8.4pt; line-height: 1.25; }
+.cifras b { display: block; color: #F5B301; font-size: 13pt; line-height: 1.1; }
+.pie { margin-top: 3mm; font-size: 8pt; color: #7A8894; }
+.viaje { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3.2mm; }
+.viaje div { position: relative; background: #10273A; color: #C5D3DD; padding: 2.4mm 2.6mm 2.8mm; font-size: 8.6pt; line-height: 1.28; }
+.viaje div b { display: block; color: #F5B301; font-size: 9.6pt; margin-bottom: 1mm; }
+.viaje div:not(.ult)::after { content: ""; position: absolute; right: -2.6mm; top: 50%; margin-top: -1.4mm;
+                              border: 1.4mm solid transparent; border-left: 1.8mm solid #F5B301; border-right: 0; }
+</style>
+</head>
+<body>
+
+<div class="cab">
+  <div>
+    <h1>La práctica explicada para cualquiera</h1>
+    <p class="q">Guía de la exposición del taller 3 · Fund KID Pipeline AWS · Romero, Dapena y García</p>
+  </div>
+  <p class="idea">Cada fondo de inversión tiene un folleto obligatorio de unas 3 páginas, el <b>KID</b>, que dice cuánto riesgo tiene y cuánto cuesta. Están en PDF, repartidos por la web de cada gestora y cada uno con su formato. Nuestro sistema <b>los descarga solo</b>, una <b>IA saca 10 datos</b> de cada uno copiando la frase de la que sale cada dato, y una <b>web</b> los enseña para buscarlos y compararlos.</p>
+</div>
+
+<div class="d">
+  <div><img src="../png/diapo_01.png" alt=""><p class="meta">Óscar · 20 s</p></div>
+  <div>
+    <h2><span class="k">1</span>Portada: los 68 KID</h2>
+    <p>Cada papelito es un KID descargado. Están colocados por su riesgo (el <b>SRI</b>, una nota del 1 al 7) y pintados por gestora: <span class="bes">Bestinver 41</span>, <span class="cob">Cobas 22</span> y <span class="azv">Azvalor 5</span>.</p>
+    <p class="dilo">«Esto es todo lo que hemos recogido: 68 folletos de tres gestoras. Ninguno pasa de riesgo 5.»</p>
+    <p class="preg"><b>Si preguntan por qué 68 y no 15:</b> el mínimo eran 15 de 2 fuentes. Bestinver y Cobas publican un KID por cada clase del fondo, y los cogimos todos.</p>
+  </div>
+</div>
+
+<div class="d">
+  <div><img src="../png/diapo_02.png" alt=""><p class="meta">Óscar · 40 s</p></div>
+  <div>
+    <h2><span class="k">2</span>El mapa: todo el sistema en una imagen</h2>
+    <p>A la izquierda, las webs y GitHub; en medio, AWS; a la derecha, el navegador de quien mira. La línea ámbar es por donde viajan los datos; la discontinua, el control y el despliegue.</p>
+    <p class="dilo">«Es una fábrica con dos turnos. Los lunes a las 6:00 UTC (las 7:00 en Madrid) un robot de GitHub baja los KID nuevos, los guarda en S3, la IA los lee y los apunta en la base de datos. El resto del tiempo la web solo lee, a través de la API.»</p>
+    <p class="preg"><b>Si preguntan por qué no hay claves:</b> con <b>OIDC</b>, GitHub pide a AWS un pase que caduca en cada ejecución. No hay contraseña guardada que se pueda filtrar.</p>
+  </div>
+</div>
+
+<div class="d">
+  <div><img src="../png/diapo_03.png" alt=""><p class="meta">Fernando · 35 s</p></div>
+  <div>
+    <h2><span class="k">3</span>Captura: solo se baja lo que cambia</h2>
+    <p>Al volver a pedir un PDF preguntamos «¿ha cambiado desde la última vez?». Si la web contesta que no (código <b>304</b>), no se baja. Cada PDF se guarda con su <b>huella</b> (SHA-256) como nombre: el mismo PDF siempre da la misma huella, así que nunca hay copias.</p>
+    <p class="dilo">«Las tres filas son las capturas reales del 19/11: en la primera bajamos 49; en la segunda aparecieron 19 nuevos, las clases de Bestinver; en la tercera los 68 contestaron 304 y no se bajó nada.»</p>
+    <p class="preg"><b>Si preguntan cuánto cuesta un KID nuevo:</b> unos 0,05 $ de IA. Lo que no cambia no se vuelve a pagar.</p>
+  </div>
+</div>
+
+<div class="d">
+  <div><img src="../png/diapo_04.png" alt=""><p class="meta">Fernando · 35 s</p></div>
+  <div>
+    <h2><span class="k">4</span>Evidencias: cada dato con su prueba</h2>
+    <p>Es un trozo real del KID de Cobas Internacional clase A. Cada frase subrayada está unida al dato que sale de ella.</p>
+    <p class="dilo">«Es como un examen en el que hay que subrayar el libro: la IA copia primero la frase exacta y luego da el dato. Después un programa comprueba que esa frase está en el PDF y que el número cuadra.»</p>
+    <p class="preg"><b>Si preguntan qué es la «herramienta estricta»:</b> la IA no escribe lo que quiere; rellena un formulario de 10 casillas fijas. Si un dato no aparece, la casilla queda vacía (null): no se inventa. El enunciado prohíbe pedir «devuélveme un JSON» y leerlo a mano.</p>
+  </div>
+</div>
+
+<div class="d salto">
+  <div><img src="../png/diapo_05.png" alt=""><p class="meta">Fernando · 30 s</p></div>
+  <div>
+    <h2><span class="k">5</span>Precisión: 170 de 170</h2>
+    <p>Tres rejillas: 17 KID revisados a mano por 10 campos. Ámbar, Kimi (nuestro modelo); gris, unas reglas escritas a mano; gris claro, Nova, otro modelo; en rosa, sus fallos.</p>
+    <p class="dilo">«Revisamos 17 KID campo a campo. Kimi acertó los 170. Nova falló 11: dejó un KID entero vacío y puso riesgo 7 donde el KID dice 5.»</p>
+    <p><b>Ojo:</b> las reglas también sacan 170/170, pero se escribieron mirando esos mismos KID. Sirven para comparar, no demuestran nada fuera de ellos. Otras cifras: las 680 frases de Kimi están en su KID y cuadran; leer los 68 costó unos 3,5 $, una sola vez.</p>
+    <p class="preg"><b>Si preguntan por qué Kimi:</b> era el único modelo de la cuenta del máster con modo estricto. Anthropic, OpenAI, xAI y Z.AI estaban bloqueados, y Nova no lo tiene.</p>
+  </div>
+</div>
+
+<div class="d">
+  <div><img src="../png/diapo_06.png" alt=""><p class="meta">Daniel · 30 s</p></div>
+  <div>
+    <h2><span class="k">6</span>Coste: la web casi gratis</h2>
+    <p>Lo que costaría al mes servir la web de cada forma. La línea discontinua es nuestro presupuesto: 14 $.</p>
+    <p class="dilo">«La solución del profesor tenía un servidor encendido las 24 horas: unos 80 $ al mes. Nosotros mandamos el programa al navegador de quien lo abre (stlite lleva Python dentro del navegador). Servir unos ficheros desde S3 y CloudFront no cuesta casi nada.»</p>
+    <p class="preg"><b>Lo que se paga a cambio:</b> la primera vez tarda unos 40 s en abrir, porque el navegador baja Python y la base de datos se despierta. <b>Si preguntan por el servidor:</b> sigue escrito en Terraform, apagado. Todo el proyecto cuesta unos 1-2 $ al mes.</p>
+  </div>
+</div>
+
+<div class="d">
+  <div><img src="../png/diapo_07.png" alt=""><p class="meta">Daniel · 1 min 30 s</p></div>
+  <div>
+    <h2><span class="k">7</span>Demo en directo</h2>
+    <p>Se recorre el mapa al revés, del navegador a la base de datos y de ahí a la frase del KID. <b>1</b>, la app, ya abierta. <b>2</b>, el explorador: Cobas, SRI hasta 4, ordenado por gastos. <b>3</b>, la ficha de un fondo: cada dato con su frase y el enlace al PDF. <b>4</b>, el buscador: «renta variable con gastos por debajo del 1,5 %»; Kimi convierte la frase en filtros.</p>
+    <p class="dilo">Antes de empezar: abrir la app unos minutos antes. Entrar siempre por la portada, porque abrir una ficha con su dirección directa da error 403. La lista del buscador puede cambiar un poco entre intentos; el filtro de gastos sale siempre igual.</p>
+  </div>
+</div>
+
+<div class="d">
+  <div><img src="../png/diapo_08.png" alt=""><p class="meta">Daniel · 20 s</p></div>
+  <div>
+    <h2><span class="k">8</span>Conclusiones</h2>
+    <p>Los 68 KID frente al mínimo de 15, y tres cifras: 170/170 campos correctos, unos 1-2 $ al mes y 0 claves de AWS guardadas en GitHub.</p>
+    <p class="dilo">«Hemos hecho lo que pedía el enunciado y algo más. Cada dato de la web tiene su prueba, y mantenerlo cuesta menos que un café al mes.»</p>
+    <p class="preg"><b>Lo siguiente:</b> pasar el lote de GitHub a AWS (con Step Functions) y dar al permiso de GitHub acceso solo a los recursos <code>fund-kid-*</code>.</p>
+  </div>
+</div>
+
+<h3 style="margin-top:6mm">El viaje de un KID, en seis paradas</h3>
+<div class="viaje">
+  <div><b>1 · La web</b>La gestora publica el PDF en su página.</div>
+  <div><b>2 · S3</b>El lote lo baja y lo guarda con su huella como nombre.</div>
+  <div><b>3 · Bedrock</b>Kimi lee las 3 páginas y rellena 10 casillas, cada una con su frase.</div>
+  <div><b>4 · Aurora</b>Los datos se apuntan en la base de datos, sin repetir.</div>
+  <div><b>5 · API</b>Lambda contesta a quien pregunta, con los datos y sus pruebas.</div>
+  <div class="ult"><b>6 · Tu navegador</b>La web enseña la ficha del fondo y el enlace al PDF.</div>
+</div>
+<p class="pie">Las paradas 1 a 4 pasan los lunes, con el lote. Las 5 y 6, cada vez que alguien abre la web.</p>
+
+<div class="salto"></div>
+<div class="dos">
+  <div>
+    <h3>Palabras que van a salir</h3>
+    <dl class="glos">
+      <dt>KID</dt><dd>Folleto obligatorio de cada fondo: riesgo, costes y plazo recomendado.</dd>
+      <dt>SRI</dt><dd>Nota de riesgo, del 1 (poco) al 7 (mucho).</dd>
+      <dt>ISIN</dt><dd>Matrícula de 12 caracteres de cada clase de un fondo.</dd>
+      <dt>S3</dt><dd>Almacén de ficheros de AWS. El nuestro es privado.</dd>
+      <dt>SHA-256</dt><dd>Huella de un fichero. Mismo PDF, misma huella.</dd>
+      <dt>Bedrock · Kimi</dt><dd>Servicio de AWS para usar modelos de IA. Kimi K3.1 es el que lee los KID.</dd>
+      <dt>Aurora</dt><dd>La base de datos (PostgreSQL). Se duerme a los 10 minutos sin uso.</dd>
+      <dt>Lambda · API</dt><dd>Programa que solo se enciende cuando alguien pregunta y contesta con los datos.</dd>
+      <dt>CloudFront</dt><dd>La puerta pública de la web; el almacén queda cerrado detrás.</dd>
+      <dt>stlite</dt><dd>Python ejecutándose dentro del navegador.</dd>
+      <dt>Terraform</dt><dd>La receta escrita de toda la infraestructura. Nada se toca a mano.</dd>
+      <dt>GitHub Actions</dt><dd>El robot que prueba y despliega en cada cambio y lanza el lote los lunes.</dd>
+      <dt>OIDC</dt><dd>Pase temporal de GitHub a AWS, sin contraseñas guardadas.</dd>
+      <dt>SNS</dt><dd>Aviso por correo cuando cambia un KID.</dd>
+    </dl>
+
+    <h3>Anexos, por si preguntan</h3>
+    <div class="lista">
+      <div><span class="l">A</span><b>Despliegue.</b> Terraform va en dos partes. La primera se aplica una vez a mano, porque crea el permiso con el que GitHub entra en AWS. El resto lo aplica GitHub en cada cambio.</div>
+      <div><span class="l">B</span><b>Base de datos.</b> Una tabla con un PDF por huella y otra con los 10 datos y sus frases. La vista <code>kid_vigente</code> enseña el KID más reciente de cada ISIN. Repetir el proceso no crea filas.</div>
+      <div><span class="l">C</span><b>Buscador.</b> Usa la misma técnica que la lectura de los KID. Si Bedrock falla, contesta con reglas, y una pregunta repetida no se vuelve a pagar.</div>
+      <div><span class="l">D</span><b>Coste.</b> El servidor del profesor: unos 80 $ al mes (42 de Fargate, 24 del balanceador y 14 de 4 IP públicas). Sin él, el proyecto cuesta unos 1-2 $.</div>
+    </div>
+  </div>
+
+  <div>
+    <h3>Preguntas que pueden caer</h3>
+    <div class="qa">
+      <div><p class="p">¿Respetáis las webs de las gestoras?</p><p>Sí. Leemos su robots.txt y esperamos 2 s entre peticiones a cada servidor. Bestinver prohíbe bajar PDF en su robots.txt; el profesor confirmó la excepción en el taller 1.</p></div>
+      <div><p class="p">¿Y si la IA se inventa un dato?</p><p>No puede salirse del formulario. Cada dato trae su frase y se comprueba que la frase está en el PDF. Si el dato no aparece, queda vacío.</p></div>
+      <div><p class="p">¿Qué pasa si una gestora cambia un KID?</p><p>El PDF nuevo tiene otra huella: se guarda como nuevo, el anterior queda de histórico y SNS avisa por correo.</p></div>
+      <div><p class="p">¿Los datos están a la vista de cualquiera?</p><p>Solo a través de la API y la web, como pide el enunciado. El almacén de PDF es privado.</p></div>
+      <div><p class="p">¿Cómo sabéis que no se rompe?</p><p>En cada cambio GitHub pasa 131 tests, revisa el estilo del código (ruff), valida Terraform y construye las imágenes.</p></div>
+      <div><p class="p">¿Por qué no Streamlit en un servidor, como el profesor?</p><p>Por coste: unos 80 $ al mes frente a 14 $ de presupuesto. Es el mismo programa, solo que corre en el navegador.</p></div>
+      <div><p class="p">¿Qué fue lo más difícil?</p><p>Lo que no dependía del código: el robots.txt de Bestinver, los modelos bloqueados en la cuenta, el formato del pase de GitHub (que el permiso tuvo que aceptar de dos formas) y el coste del servidor.</p></div>
+      <div><p class="p">¿La base de datos tarda?</p><p>Se duerme a los 10 minutos sin uso para no cobrar. Al despertar, la API reintenta hasta unos 30 s.</p></div>
+    </div>
+
+    <div class="cifras">
+      <div><b>68</b>KID de 3 gestoras</div>
+      <div><b>170/170</b>campos bien</div>
+      <div><b>~1-2 $</b>al mes</div>
+      <div><b>131</b>tests</div>
+    </div>
+    <p class="pie">App: d3ch9nn1c2vunf.cloudfront.net · Todas las decisiones, con su porqué, están en docs/DECISIONES.md.</p>
+  </div>
+</div>
+
+</body>
+</html>

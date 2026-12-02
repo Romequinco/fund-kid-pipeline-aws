@@ -1,0 +1,27 @@
+<section class="slide">
+  <div class="tema"><span>Anexo D · Coste al mes, precios de París del 26/11/2026</span></div>
+  <h1>Sin ECS Express, el proyecto entero cuesta ~1-2 $ al mes</h1>
+  <div class="cuerpo" style="gap:10mm">
+    <table style="width:150mm; flex:none">
+      <thead><tr><th>Recurso</th><th>Cálculo</th><th class="c">Al mes</th></tr></thead>
+      <tbody>
+        <tr><td>Fargate, 1 vCPU y 2 GB</td><td class="gris">las 24 h</td><td class="c">~42 $</td></tr>
+        <tr><td>Balanceador HTTPS</td><td class="gris">0,0265 $/h + LCU</td><td class="c">~24 $</td></tr>
+        <tr><td>4 IP públicas</td><td class="gris">0,005 $/h cada una</td><td class="c">~14 $</td></tr>
+        <tr class="sub"><td>ECS Express encendido</td><td></td><td class="c">~80 $</td></tr>
+        <tr><td>Aurora Serverless v2</td><td class="gris">se pausa sola; minutos de ACU al consultar</td><td class="c">&lt; 1 $</td></tr>
+        <tr><td>Secreto de la base de datos</td><td class="gris">Secrets Manager</td><td class="c">0,40 $</td></tr>
+        <tr><td>ECR</td><td class="gris">~1,9 GB; se guardan las 3 últimas imágenes</td><td class="c">~0,20 $</td></tr>
+        <tr><td>Lambda, S3 y lote semanal</td><td class="gris">por uso; Actions gratis en repo público</td><td class="c">&lt; 0,50 $</td></tr>
+        <tr class="tot"><td>Total sin ECS Express</td><td></td><td class="c">~1-2 $</td></tr>
+      </tbody>
+    </table>
+    <div class="txt">
+      <div class="nums">
+        <div><div class="n">~3,5 $</div><div class="d">gasto puntual de Kimi al extraer los 68 KID, el 26/11/2026.</div></div>
+        <div><div class="n">~0,05 $</div><div class="d">por cada KID nuevo que traiga el lote del lunes.</div></div>
+        <div><div class="n">14 $</div><div class="d">de presupuesto del grupo al mes.</div></div>
+      </div>
+    </div>
+  </div>
+</section>

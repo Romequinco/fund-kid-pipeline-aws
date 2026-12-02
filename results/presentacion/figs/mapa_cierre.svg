@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124mm" height="54.56mm" viewBox="0 0 1000 440"><defs><marker id="pF5B301" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1 L10,5 L0,9 z" fill="#F5B301"/></marker><marker id="p9FB3C2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1 L10,5 L0,9 z" fill="#9FB3C2"/></marker><marker id="p2B465B" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,1 L10,5 L0,9 z" fill="#2B465B"/></marker></defs><rect x="0" y="0" width="182" height="150" fill="none" stroke="#355169" stroke-width="1.2" stroke-dasharray="7 5"/>
+
+
+<rect x="12" y="62" width="158.0" height="6" fill="#3F5C72"/>
+
+
+<rect x="12" y="98" width="84.8" height="6" fill="#3F5C72"/>
+
+
+<rect x="12" y="134" width="19.3" height="6" fill="#3F5C72"/>
+<rect x="0" y="178" width="182" height="262" fill="none" stroke="#355169" stroke-width="1.2"/>
+<rect x="12" y="212" width="158" height="76" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<rect x="12" y="298" width="158" height="72" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<rect x="12" y="380" width="158" height="50" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<polyline points="150,150 150,212" fill="none" stroke="#3F5C72" stroke-width="2.2" marker-end="url(#p2B465B)"/>
+<rect x="232" y="0" width="578" height="440" fill="none" stroke="#355169" stroke-width="1.2"/>
+<rect x="244" y="176" width="134" height="186" fill="none" stroke="#355169" stroke-width="1.2" stroke-dasharray="2 4"/>
+<rect x="252" y="208" width="118" height="64" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<rect x="252" y="286" width="118" height="64" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<polyline points="170,250 252,250" fill="none" stroke="#3F5C72" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#p2B465B)"/>
+<polyline points="170,334 211,334 211,262 252,262" fill="none" stroke="#3F5C72" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#p2B465B)"/>
+<rect x="392" y="38" width="184" height="98" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<polyline points="370,224 385,224 385,96 392,96" fill="none" stroke="#3F5C72" stroke-width="2.2" marker-end="url(#p2B465B)"/>
+<rect x="392" y="184" width="168" height="80" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<polyline points="484,136 484,184" fill="none" stroke="#3F5C72" stroke-width="2.2" marker-end="url(#p2B465B)"/>
+<rect x="392" y="314" width="184" height="116" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<polyline points="484,264 484,314" fill="none" stroke="#3F5C72" stroke-width="2.2" marker-end="url(#p2B465B)"/>
+<rect x="632" y="38" width="150" height="64" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<polyline points="576,70 632,70" fill="none" stroke="#3F5C72" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#p2B465B)"/>
+<rect x="632" y="176" width="110" height="66" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<rect x="742" y="192" width="122" height="34" fill="#10273A" stroke="#3F5C72" stroke-width="2.2"/>
+
+<polyline points="632,205 560,205" fill="none" stroke="#3F5C72" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#p2B465B)"/>
+<polyline points="576,352 604,352 604,230 632,230" fill="none" stroke="#3F5C72" stroke-width="2.2" marker-end="url(#p2B465B)"/>
+<rect x="632" y="316" width="110" height="114" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<rect x="742" y="336" width="122" height="34" fill="#10273A" stroke="#3F5C72" stroke-width="2.2"/>
+
+<rect x="878" y="0" width="122" height="440" fill="none" stroke="#355169" stroke-width="1.2" stroke-dasharray="7 5"/>
+<rect x="888" y="38" width="104" height="64" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<polyline points="782,70 888,70" fill="none" stroke="#3F5C72" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#p2B465B)"/>
+<rect x="888" y="160" width="104" height="270" fill="#10273A" stroke="#3F5C72" stroke-width="1.3"/>
+<polyline points="864,209 888,209" fill="none" stroke="#3F5C72" stroke-width="2.2" marker-end="url(#p2B465B)"/>
+<polyline points="864,353 888,353" fill="none" stroke="#3F5C72" stroke-width="2.2" marker-end="url(#p2B465B)"/><circle cx="91" cy="75" r="26" fill="#F5B301" stroke="#10273A" stroke-width="2.5"/><text x="91" y="87.2" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-size="34" font-weight="700" fill="#10273A" text-anchor="middle">1</text><circle cx="476" cy="224" r="26" fill="#F5B301" stroke="#10273A" stroke-width="2.5"/><text x="476" y="236.2" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-size="34" font-weight="700" fill="#10273A" text-anchor="middle">2</text><circle cx="308" cy="240" r="26" fill="#F5B301" stroke="#10273A" stroke-width="2.5"/><text x="308" y="252.2" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-size="34" font-weight="700" fill="#10273A" text-anchor="middle">3</text><circle cx="803" cy="353" r="26" fill="#F5B301" stroke="#10273A" stroke-width="2.5"/><text x="803" y="365.2" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-size="34" font-weight="700" fill="#10273A" text-anchor="middle">4</text><circle cx="560" cy="372" r="26" fill="#F5B301" stroke="#10273A" stroke-width="2.5"/><text x="560" y="384.2" font-family="Bahnschrift, 'Segoe UI', sans-serif" font-size="34" font-weight="700" fill="#10273A" text-anchor="middle">5</text></svg>

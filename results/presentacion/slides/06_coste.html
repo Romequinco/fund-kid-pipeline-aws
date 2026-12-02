@@ -1,0 +1,46 @@
+<section class="slide">
+  <div class="tema"><span>Aplicación · formas de servir el mismo Streamlit, coste al mes en París</span></div>
+  <h1>La aplicación corre en el navegador y cuesta ~0 $ al mes</h1>
+  <div class="cuerpo">
+    <svg viewBox="0 0 150 94" style="width:150mm; height:94mm; flex:none" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .o { font-size:4px; fill:#fff; font-weight:600; }
+        .os { font-size:3.6px; fill:#9FB3C2; font-weight:300; }
+        .val { font-size:4.4px; fill:#EAF0F4; font-weight:600; }
+        .vs { font-size:3.6px; fill:#9FB3C2; font-weight:300; }
+        .seg { font-size:3.6px; fill:#10273A; font-weight:600; }
+      </style>
+      <!-- escala: 1 $ = 1,2 mm, desde x = 42 -->
+      <line x1="58.8" y1="6" x2="58.8" y2="92" stroke="#F5B301" stroke-width="0.4" stroke-dasharray="1.2 0.9"/>
+      <text x="60.4" y="4.2" font-size="3.6" fill="#F5B301">presupuesto del grupo: 14 $ al mes</text>
+      <line x1="42" y1="6" x2="42" y2="92" stroke="#5E7A8F" stroke-width="0.3"/>
+
+      <text class="o" x="0" y="14">ECS Express</text><text class="os" x="0" y="18.4">referencia del curso</text>
+      <rect x="42" y="9" width="50.4" height="9" fill="#8EA4B4"/><text class="seg" x="44" y="14.8">Fargate ~42</text>
+      <rect x="92.4" y="9" width="28.8" height="9" fill="#6F889A"/><text class="seg" x="94.2" y="14.8">ALB ~24</text>
+      <rect x="121.2" y="9" width="16.8" height="9" fill="#5E7A8F"/><text class="seg" x="122.6" y="14.8">4 IP</text>
+      <text class="val" x="139.4" y="15.2">~80 $</text>
+
+      <text class="o" x="0" y="31.6">EC2 t4g.micro</text><text class="os" x="0" y="36">+ CloudFront</text>
+      <rect x="42" y="27" width="13.2" height="9" fill="#8EA4B4"/><text class="val" x="61" y="33.2" style="font-weight:300">~11 $</text>
+
+      <text class="o" x="0" y="45.6">EC2 t4g.nano</text><text class="os" x="0" y="50">+ CloudFront</text>
+      <rect x="42" y="41" width="9.6" height="9" fill="#8EA4B4"/><text class="val" x="61" y="47.2" style="font-weight:300">~8 $</text>
+
+      <text class="o" x="0" y="59.6">Web estática</text><text class="os" x="0" y="64">en HTML y JS</text>
+      <rect x="42" y="55" width="0.8" height="9" fill="#8EA4B4"/><text class="val" x="61" y="61.2" style="font-weight:300">~0 $ <tspan class="vs">reescribir la aplicación</tspan></text>
+
+            <text class="o" x="0" y="73.6" style="fill:#F5B301">stlite en S3</text><text class="os" x="0" y="78" style="fill:#F5B301">+ CloudFront</text>
+      <rect x="42" y="69" width="1.2" height="9" fill="#F5B301"/><text class="val" x="61" y="75.2" style="fill:#F5B301">~0 $ <tspan class="vs" style="fill:#EAF0F4">el mismo <tspan font-family="Consolas, monospace">dashboard.py</tspan>, sobre Pyodide</tspan></text>
+
+      <text class="o" x="0" y="87.6">Community</text><text class="os" x="0" y="92">Cloud</text>
+      <rect x="42" y="83" width="0.8" height="9" fill="#8EA4B4"/><text class="val" x="61" y="89.2" style="font-weight:300">0 $ <tspan class="vs">fuera de AWS y de Terraform</tspan></text>
+    </svg>
+    <div class="txt">
+      <div class="nums">
+        <div><div class="n">~1-2 $ <small>al mes</small></div><div class="d">el proyecto entero: Aurora se pausa sola y el resto cobra por uso.</div></div>
+        <div><div class="n">~40 s</div><div class="d">la primera carga: el navegador baja Pyodide y Aurora despierta.</div></div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -5,6 +5,7 @@ docs/raw/
 data/
 *.pdf
 !docs/**/*.pdf
+!results/presentacion/*.pdf
 
 # --- Credenciales: nunca en el repositorio (regla 5 del enunciado) ---
 .env
@@ -59,3 +60,7 @@ package/
 Thumbs.db
 .vscode/
 .idea/
+
+# --- Presentación: intermedios que regenera build.py ---
+results/presentacion/png/
+results/presentacion/presentacion.html

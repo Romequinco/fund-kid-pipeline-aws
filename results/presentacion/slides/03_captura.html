@@ -1,0 +1,51 @@
+<section class="slide">
+  <div class="tema"><span>Captura · peticiones condicionales e idempotencia por SHA-256</span></div>
+  <h1>El lote del lunes solo baja y paga lo que ha cambiado</h1>
+  <svg viewBox="0 0 228 37" style="width:228mm; height:37mm" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="f3" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#9FB3C2"/></marker>
+    </defs>
+    <style>
+      .bx { fill:#15324A; stroke:#3A566B; stroke-width:0.35; }
+      .bxa { fill:#15324A; stroke:#F5B301; stroke-width:0.6; }
+      .ar { stroke:#9FB3C2; stroke-width:0.4; fill:none; marker-end:url(#f3); }
+      .h { font-size:4.4px; font-weight:600; fill:#fff; }
+      .hm { font-size:4.4px; font-weight:600; fill:#fff; font-family:Consolas, monospace; }
+      .x { font-size:3.7px; fill:#C5D3DD; font-weight:300; }
+      .m { font-size:3.7px; fill:#C5D3DD; font-family:Consolas, monospace; }
+      .ma { font-size:3.7px; fill:#F5B301; font-family:Consolas, monospace; }
+    </style>
+    <rect class="bx" x="0" y="1" width="42" height="21"/>
+    <text class="h" x="3" y="8">GitHub Actions</text>
+    <text class="x" x="3" y="13.4">lunes, 6:00 UTC</text>
+    <text class="x" x="3" y="17.8">entra con OIDC</text>
+    <path class="ar" d="M42,11.5 H55.4"/>
+
+    <rect class="bx" x="56" y="1" width="44" height="21"/>
+    <text class="hm" x="59" y="8">capture</text>
+    <text class="m" x="59" y="13.4">If-None-Match</text>
+    <text class="m" x="59" y="17.8">If-Modified-Since</text>
+    <path class="ar" d="M100,11.5 H115.4"/>
+    <text class="x" x="107.7" y="9.4" text-anchor="middle" style="fill:#9FB3C2">200</text>
+
+    <rect class="bxa" x="116" y="1" width="56" height="21"/>
+    <text class="h" x="119" y="8">SHA-256 del PDF</text>
+    <text class="ma" x="119" y="13.4">kid/&lt;gestora&gt;/</text>
+    <text class="ma" x="119" y="17.8">&lt;sha256&gt;.pdf</text>
+    <path class="ar" d="M172,11.5 H185.4"/>
+
+    <rect class="bx" x="186" y="1" width="42" height="21"/>
+    <text class="hm" x="189" y="8">extract</text>
+    <text class="x" x="189" y="13.4">solo lo nuevo</text>
+    <text class="x" x="189" y="17.8">~0,05 $ por KID</text>
+
+    <path d="M78,22 V28.2 H80.5" fill="none" stroke="#9FB3C2" stroke-width="0.35"/>
+    <text class="x" x="81.5" y="29.4"><tspan fill="#fff" font-weight="600">304</tspan>: no se vuelve a bajar</text>
+    <text class="x" x="81.5" y="34" style="fill:#9FB3C2">lo nuevo o cambiado, aviso por SNS</text>
+    <path d="M144,22 V28.2 H146.5" fill="none" stroke="#F5B301" stroke-width="0.35"/>
+    <text class="x" x="147.5" y="29.4">mismo SHA-256: ni otra copia en S3</text>
+    <text class="x" x="147.5" y="34">ni otra fila en Aurora</text>
+  </svg>
+  <p class="gris" style="margin:4mm 0 2.5mm">Las tres capturas del 19/11/2026, una casilla por KID</p>
+  <img src="figs/capturas.svg" style="width:228mm" alt="Las tres capturas del 19 de noviembre, KID a KID">
+</section>
