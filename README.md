@@ -14,8 +14,7 @@ servidos desde AWS**
 Máster MIAX · Módulo Cloud · Práctica B7 · Entrega del 2 de diciembre de 2026<br>
 Óscar Romero Quincoces · Fernando Dapena Tauste · Daniel García López
 
-**[Aplicación](https://d3ch9nn1c2vunf.cloudfront.net)** ·
-**[API](https://mozsktwrxdyadipvsc3vsvaxni0hawvo.lambda-url.eu-west-3.on.aws/docs)** ·
+**[Despliegue retirado](#despliegue-retirado)** ·
 **[Presentación](results/presentacion/presentacion.pdf)** ·
 **[Decisiones](docs/DECISIONES.md)**
 
@@ -27,7 +26,7 @@ Máster MIAX · Módulo Cloud · Práctica B7 · Entrega del 2 de diciembre de 2
 
 ## Contenido
 
-- [En marcha](#en-marcha)
+- [Despliegue retirado](#despliegue-retirado)
 - [Resultados](#resultados)
 - [El problema](#el-problema)
 - [Arquitectura](#arquitectura)
@@ -41,16 +40,22 @@ Máster MIAX · Módulo Cloud · Práctica B7 · Entrega del 2 de diciembre de 2
 - [Documentación](#documentación)
 - [Estado](#estado)
 
-## En marcha
+## Despliegue retirado
 
-| | URL |
+La infraestructura de AWS se retiró el **14/12/2026**, después de la exposición del taller 3, para dejar el gasto en
+0 $. Las URL de la aplicación y de la API ya no responden; las capturas de este README muestran cómo funcionaban.
+
+| | Mientras estuvo desplegado (26/11 – 14/12/2026) |
 |---|---|
-| Aplicación (Streamlit en el navegador, S3 + CloudFront) | https://d3ch9nn1c2vunf.cloudfront.net |
-| API (FastAPI en Lambda, documentación interactiva) | https://mozsktwrxdyadipvsc3vsvaxni0hawvo.lambda-url.eu-west-3.on.aws/docs |
+| Aplicación (Streamlit en el navegador, S3 + CloudFront) | `https://d3ch9nn1c2vunf.cloudfront.net` |
+| API (FastAPI en Lambda, documentación interactiva) | `https://mozsktwrxdyadipvsc3vsvaxni0hawvo.lambda-url.eu-west-3.on.aws/docs` |
 
-La primera carga de la aplicación tarda unos 40 segundos: el navegador descarga Python (Pyodide) y la base de datos
-puede estar despertando de su pausa automática. Las siguientes son inmediatas. Conviene entrar siempre por la portada:
-abrir una página interna directamente (`/ficha?isin=…`) devuelve 403 en CloudFront.
+Se borró todo lo que tiene coste (Aurora, Lambda, CloudFront, S3, ECR, SNS y Secrets Manager) y también el bootstrap
+(bucket del estado de Terraform y rol OIDC de GitHub). La variable de repositorio `DESPLEGAR` vale `false`, así que
+`deploy.yml` no hace nada y solo corre la CI.
+
+Para volver a levantarlo basta con seguir [Puesta en marcha › En AWS](#en-aws) y cargar la extracción guardada en
+local (`pipeline.py init-db` y `pipeline.py cargar`), sin volver a pagar Bedrock.
 
 ## Resultados
 
@@ -202,7 +207,7 @@ reintenta hasta 60 s; el lote despierta la base de datos nada más empezar y esp
 ### 4. API
 
 FastAPI empaquetada como imagen de contenedor en **Lambda**, expuesta con una **Function URL** pública y solo de
-lectura. Los ejemplos de cada ruta están en [`/docs`](https://mozsktwrxdyadipvsc3vsvaxni0hawvo.lambda-url.eu-west-3.on.aws/docs).
+lectura. Los ejemplos de cada ruta estaban en su página `/docs`.
 
 | Ruta | Qué devuelve |
 |---|---|
@@ -452,9 +457,10 @@ El material de clase no se versiona: quien lo necesite lo copia en `docs/raw/`.
 - [x] Taller 2: despliegue en AWS con los 68 KID cargados, API en Lambda y aplicación en S3 + CloudFront
 - [x] Mejoras (01/12/2026): API ampliada, buscador en lenguaje natural, interfaz en seis páginas y aviso por SNS
 - [x] Presentación y guía de la exposición ([`results/presentacion/`](results/presentacion/))
-- [ ] Taller 3: exposición con demo en directo
+- [x] Taller 3: exposición con demo en directo
 - [x] Lote semanal: despierta Aurora al empezar y espera hasta 5 minutos (arreglo del fallo del 30/11/2026)
-- [ ] Aviso por correo: configurar `ALERTAS_EMAILS` y probarlo con `avisar-prueba`
+- [ ] Aviso por correo: el tema de SNS funcionaba, pero `ALERTAS_EMAILS` no llegó a configurarse
+- [x] Infraestructura de AWS retirada el 14/12/2026: gasto 0 $ ([Despliegue retirado](#despliegue-retirado))
 
 ## Licencia
 
